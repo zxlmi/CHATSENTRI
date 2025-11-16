@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - ChatSentri</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#0c1220; --bg1:#111a2e; --bg2:#16213f;
+      --grid:#1f3a5f; --node:#42d9ff; --brand1:#00c6ff; --brand2:#6e5bff;
+      --accent:#ff3d7b; --text:#e8f1ff; --muted:#9db0d6; --line:rgba(66,217,255,.18);
+      --glass: rgba(22, 33, 63, .6); --glass-hi: rgba(32, 46, 84, .75);
+      --success1:#22c55e; --success2:#16a34a;
+    }
+    html, body { height:100%; }
+    body.overlay{
+      margin:0; color:var(--text); overflow:hidden;
+      background:
+        radial-gradient(1200px 800px at -10% -20%, rgba(0,198,255,.12), transparent 60%),
+        radial-gradient(1200px 900px at 120% 120%, rgba(255,61,123,.10), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg0) 55%, #0a0f1d);
+    }
+    .circuit-grid{
+      position:fixed; inset:-2rem; z-index:0; pointer-events:none;
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 44px 44px; opacity:.45; animation: grid-pan 26s linear infinite;
+    }
+    @keyframes grid-pan{ from{background-position:0 0,0 0} to{background-position:44px 44px,44px 44px} }
+    .tracks{
+      position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.7;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900'><g fill='none' stroke='rgba(110,91,255,0.18)' stroke-width='2'><path d='M50,120 L250,120 Q300,120 310,160 L330,240 Q340,280 390,280 L520,280' /><path d='M1200,700 L1000,700 Q950,700 930,650 L900,560 Q880,510 820,510 L640,510' /><path d='M140,520 L340,520 Q400,520 420,470 L450,400 Q470,350 520,350 L760,350' /><path d='M1480,220 L1260,220 Q1200,220 1180,270 L1150,350 Q1130,400 1080,400 L900,400' /></g><g fill='rgba(66,217,255,0.85)'><circle cx='330' cy='240' r='3'/><circle cx='1150' cy='350' r='3'/><circle cx='900' cy='560' r='3'/><circle cx='450' cy='400' r='3'/></g></svg>");
+      background-size: cover; filter: drop-shadow(0 0 14px rgba(0,198,255,.12)); animation: tracks-float 18s ease-in-out infinite alternate;
+    }
+    @keyframes tracks-float{ from{transform:translate3d(0,0,0)} to{transform:translate3d(-1.5%,-1%,0)} }
+    .aurora{
+      position:fixed; inset:-25%; z-index:0; pointer-events:none;
+      background:
+        radial-gradient(40% 35% at 20% 25%, rgba(0,198,255,.11), transparent 60%),
+        radial-gradient(35% 30% at 80% 70%, rgba(255,61,123,.09), transparent 60%),
+        radial-gradient(35% 28% at 60% 20%, rgba(110,91,255,.12), transparent 60%);
+      filter: blur(36px); animation: auroraMove 22s ease-in-out infinite alternate;
+    }
+    @keyframes auroraMove{ from{transform:translate3d(0,0,0) scale(1)} to{transform:translate3d(-2%,-1.5%,0) scale(1.04)} }
+    .scanline{
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+      background: linear-gradient(0deg, rgba(66,217,255,0) 0%, rgba(66,217,255,.08) 50%, rgba(66,217,255,0) 100%);
+      mix-blend-mode: screen; animation: sweep 7.5s linear infinite;
+    }
+    @keyframes sweep{ 0%{transform:translateY(100%)} 100%{transform:translateY(-100%)} }
+    @media (prefers-reduced-motion: reduce){ .circuit-grid, .tracks, .aurora, .scanline { animation: none !important; } }
+    .container-fluid{ min-height:100vh; position:relative; z-index:1; }
+    .left-section p{ color:var(--muted); max-width:560px; }
+    .logo-badge{ display:inline-flex; align-items:center; justify-content:center; width:112px; height:112px; border-radius:16px; background: rgba(255,255,255,.88); box-shadow: 0 12px 28px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.9), 0 0 30px rgba(0,198,255,.18); backdrop-filter: blur(3px); }
+    .logo-badge img{ width:86px; height:auto; }
+    .tagline{ font-weight:800; letter-spacing:.3px; background: linear-gradient(90deg, var(--brand1), var(--brand2), var(--accent)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .login-card{ position:relative; margin:48px auto; max-width:480px; background: linear-gradient(180deg, var(--glass), var(--glass-hi)); border:1px solid var(--line); border-radius:20px; padding:28px 26px; box-shadow: 0 24px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); backdrop-filter: blur(12px); transform-style: preserve-3d; }
+    .login-card::before{ content:""; position:absolute; inset:-1px; border-radius:21px; pointer-events:none; background: linear-gradient(120deg, rgba(0,198,255,.45), rgba(110,91,255,.25), rgba(255,61,123,.2)); filter: blur(14px); opacity:.55; z-index:-1; }
+    @media (hover:hover){ .login-card:hover{ transform: perspective(900px) rotateX(1deg) rotateY(-1deg); transition: transform .35s ease; } }
+    .login-card h2{ font-weight:900; letter-spacing:.5px; }
+    .form-label{ color:#c8d6f6; font-weight:700; }
+    .form-control{ background: rgba(255,255,255,.06); border:1px solid rgba(66,217,255,.22); color:var(--text); padding:.7rem .95rem; border-radius:12px; transition: border-color .25s, box-shadow .25s, background .25s; }
+    .form-control::placeholder{ color:#8ea3cc; }
+    .form-control:focus{ background: rgba(0,0,0,.25); border-color: var(--brand1); box-shadow: 0 0 0 .25rem rgba(0,198,255,.22); color:#fff; }
+    .input-group .btn{ border-radius:12px; border-color: rgba(66,217,255,.22) !important; color:#d7e3ff; background: rgba(255,255,255,.06); }
+    .input-group .btn:hover{ background: rgba(255,255,255,.12); }
+    .btn-success{ background: linear-gradient(90deg, var(--success1), var(--success2)); border:none; border-radius:12px; font-weight:800; letter-spacing:.2px; padding:.75rem 1rem; box-shadow: 0 10px 24px rgba(34,197,94,.28); color:#fff; }
+    .btn-google{ display:flex; align-items:center; justify-content:center; gap:.55rem; background:#ffffff; color:#12233d; border:1px solid #e5e7eb; border-radius:12px; font-weight:700; padding:.7rem .95rem; }
+    .btn-google:hover{ filter: brightness(.97); }
+    .divider{ position:relative; text-align:center; color:#9ab0d6; font-size:.9rem; }
+    .divider::before,.divider::after{ content:""; position:absolute; top:50%; width:42%; height:1px; background: var(--line); }
+    .divider::before{ left:0; } .divider::after{ right:0; }
+    .divider span{ background:transparent; padding:0 .5rem; }
+    a{ color: var(--brand1); text-decoration:none; } a:hover{ text-decoration:underline; }
+    .alert{ border-radius:12px; }
+    @media (max-width: 991.98px){ .left-section{ display:none; } .login-card{ margin:48px 16px; } }
+  </style>
+</head>
+
+<body class="overlay">
+  <div class="circuit-grid"></div>
+  <div class="tracks"></div>
+  <div class="aurora"></div>
+  <div class="scanline"></div>
+
+  <div class="container-fluid d-flex justify-content-center align-items-center">
+    <div class="row w-100 align-items-center">
+      <div class="col-lg-6 text-center d-flex flex-column justify-content-center align-items-center py-5 left-section">
+        <div class="logo-badge mb-3">
+          <img src="{{ url_for('static', filename='logo1.png') }}" alt="ChatSentri Logo">
+        </div>
+        <h3 class="mb-2"><strong>ChatSentri</strong></h3>
+        <p class="mb-2">AI-Powered Forensic Analysis</p>
+        <p class="fw-semibold mb-2">
+          <span style="color: var(--brand1);">Cyber Pattern Recognition</span> +
+          <span style="color: var(--accent);">Real-Time Scam Detection</span>
+        </p>
+        <p class="mb-1 tagline">Malay Social Media Scam Intelligence</p>
+        <p class="px-4">Advanced NLP model trained to identify phishing indicators, social engineering tactics, and malicious intent in <span style="color: var(--brand2);">Bahasa Melayu Social Media messages</span>.</p>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="login-card">
+          <h2 class="text-center mb-3">Login</h2>
+
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} mb-3">{{ message }}</div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          <button type="button" class="btn btn-google w-100 mb-3" id="googleBtnLogin">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" class="me-1" alt="">
+            Continue with Google
+          </button>
+
+          <div class="divider my-3"><span>or</span></div>
+
+          <form id="loginForm" method="POST" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              {{ form.username_or_email(
+                    class="form-control" + (' is-invalid' if form.username_or_email.errors else ''),
+                    placeholder="you@example.com",
+                    id="email",
+                    autocomplete="username",
+                    maxlength="120"
+              ) }}
+              {% if form.username_or_email.errors %}
+                <div class="invalid-feedback">{{ form.username_or_email.errors[0] }}</div>
+              {% endif %}
+              <div class="form-text text-warning small">Use your email (not username) to sign in.</div>
+            </div>
+
+            <div class="mb-3">
+              {{ form.password.label(class="form-label") }}
+              <div class="input-group">
+                {{ form.password(
+                      class="form-control" + (' is-invalid' if form.password.errors else ''),
+                      placeholder="password",
+                      id="password",
+                      autocomplete="current-password"
+                ) }}
+                <button class="btn btn-outline-light" type="button" id="togglePw" aria-label="Toggle password visibility">Show</button>
+              </div>
+              {% if form.password.errors %}
+                <div class="invalid-feedback d-block">{{ form.password.errors[0] }}</div>
+              {% endif %}
+            </div>
+
+            <button id="loginBtn" type="submit" class="btn btn-success w-100">
+              <span class="btn-text">Sign In</span>
+              <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+            </button>
+
+            <div class="d-flex justify-content-between mt-2">
+              <a href="javascript:void(0)" id="forgotLink">Forgot password?</a>
+              <a href="javascript:void(0)" id="resendLink" style="display:none;">Resend verification email</a>
+            </div>
+
+            <div id="formError" class="text-danger small mt-2" style="display:none;"></div>
+          </form>
+
+          <p class="mt-3 text-center">
+            <a href="{{ url_for('auth_bp.register')}}" style="color: var(--brand1);">Doesn't have an account?</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+
+  <script>
+    // === Firebase Config ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyClXPROyHJi6BZALlNjd7RhB6TXJQ6Au6w",
+      authDomain: "chatsentri.firebaseapp.com",
+      projectId: "chatsentri",
+      storageBucket: "chatsentri.firebasestorage.app",
+      messagingSenderId: "997384402376",
+      appId: "1:997384402376:web:1cf1ef29e54950e1287cfd",
+      measurementId: "G-W9YZT6SC0F"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+    // IMPORTANT: jangan guna 'local' string. Guna constant → SESSION (habis bila tab tutup).
+    // Kalau nak betul-betul tak ingat langsung, tukar ke NONE.
+    firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
+
+    (function () {
+      const loginForm = document.getElementById('loginForm');
+      const errBox    = document.getElementById('formError');
+      const emailEl   = document.getElementById('email');
+      const pwEl      = document.getElementById('password');
+      const resendEl  = document.getElementById('resendLink');
+      const forgotEl  = document.getElementById('forgotLink');
+      const togglePw  = document.getElementById('togglePw');
+      const loginBtn  = document.getElementById('loginBtn');
+      const spinner   = loginBtn?.querySelector('.spinner-border');
+      const btnText   = loginBtn?.querySelector('.btn-text');
+      const googleBtn = document.getElementById('googleBtnLogin');
+
+      function setLoading(isLoading){
+        if(!loginBtn) return;
+        loginBtn.disabled = isLoading;
+        if(spinner) spinner.classList.toggle('d-none', !isLoading);
+        if(btnText) btnText.textContent = isLoading ? 'Signing in...' : 'Sign In';
+      }
+
+      if (togglePw && pwEl) {
+        togglePw.addEventListener('click', () => {
+          const isPw = pwEl.type === 'password';
+          pwEl.type = isPw ? 'text' : 'password';
+          togglePw.textContent = isPw ? 'Hide' : 'Show';
+          togglePw.setAttribute('aria-pressed', String(isPw));
+        });
+      }
+
+      if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          errBox.style.display = 'none'; errBox.textContent = '';
+          if (resendEl) resendEl.style.display = 'none';
+
+          const email = (emailEl?.value || '').trim();
+          const pass  = pwEl?.value || '';
+          if (!email || !pass) {
+            errBox.textContent = 'Please fill in all required fields.';
+            errBox.style.display = 'block';
+            return;
+          }
+
+          setLoading(true);
+          try {
+            const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+
+            if (!cred.user.emailVerified) {
+              errBox.textContent = 'Email not verified. Please check your inbox or click "Resend verification email".';
+              errBox.style.display = 'block';
+              if (resendEl) resendEl.style.display = 'inline';
+              await firebase.auth().signOut();
+              setLoading(false);
+              return;
+            }
+
+            const idToken = await cred.user.getIdToken();
+            const res = await fetch('/sessionLogin', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({ idToken })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Session login failed');
+            window.location.href = '/';
+          } catch (err) {
+            errBox.textContent = err.message || 'Login failed.';
+            errBox.style.display = 'block';
+            setLoading(false);
+          }
+        });
+      }
+
+      if (resendEl) {
+        resendEl.addEventListener('click', async () => {
+          errBox.style.display = 'none'; errBox.textContent = '';
+          try {
+            const email = (emailEl?.value || '').trim();
+            const pass  = pwEl?.value || '';
+            if (!email || !pass) {
+              errBox.textContent = 'Enter your email & password first, then click "Resend verification email".';
+              errBox.style.display = 'block';
+              return;
+            }
+            const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+            await cred.user.sendEmailVerification({ url: window.location.origin + '/login' });
+            alert('Verification email re-sent. Check your inbox/spam.');
+            await firebase.auth().signOut();
+          } catch (e) {
+            errBox.textContent = e.message || 'Failed to resend verification.';
+            errBox.style.display = 'block';
+          }
+        });
+      }
+
+      if (forgotEl) {
+        forgotEl.addEventListener('click', async () => {
+          errBox.style.display = 'none'; errBox.textContent = '';
+          const email = (emailEl?.value || '').trim();
+          if (!email) {
+            errBox.textContent = 'Enter your email first, then click "Forgot password?".';
+            errBox.style.display = 'block';
+            return;
+          }
+          try {
+            await firebase.auth().sendPasswordResetEmail(email, {
+              url: window.location.origin + '/login'
+            });
+            alert('Password reset email sent.');
+          } catch (e) {
+            errBox.textContent = e.message || 'Failed to send reset email.';
+            errBox.style.display = 'block';
+          }
+        });
+      }
+
+      // ===== Google Sign-in (Popup → fallback Redirect)
+      if (googleBtn) {
+        googleBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          setLoading(true);
+          try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            await firebase.auth().signInWithPopup(provider);
+            // Success → backend session
+            const user = firebase.auth().currentUser;
+            const idToken = await user.getIdToken();
+            const res = await fetch('/sessionLogin', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ idToken })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Session login failed');
+            window.location.href = '/';
+          } catch (e) {
+            // Popup closed/blocked → try redirect
+            if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/popup-blocked')) {
+              try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                sessionStorage.setItem('redirectingWithGoogle', '1');
+                await firebase.auth().signInWithRedirect(provider);
+                return;
+              } catch (er) {
+                alert(er.message || 'Redirect sign-in failed.');
+              }
+            } else {
+              alert(e.message || 'Sign-in failed.');
+            }
+          } finally {
+            setLoading(false);
+          }
+        });
+      }
+
+      // ===== Handle RETURN dari redirect sahaja (tiada auto-login biasa)
+      (async function handleRedirectOnly(){
+        if (sessionStorage.getItem('redirectingWithGoogle') === '1') {
+          try {
+            const result = await firebase.auth().getRedirectResult();
+            sessionStorage.removeItem('redirectingWithGoogle');
+            if (result && result.user) {
+              const idToken = await result.user.getIdToken();
+              const res = await fetch('/sessionLogin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idToken })
+              });
+              const data = await res.json();
+              if (data.ok) window.location.href = '/';
+            }
+          } catch (err) {
+            console.error('Redirect handling failed:', err);
+          }
+        }
+      })();
+
+      // ⚠️ TIADA onAuthStateChanged → elak auto-login bila Firebase masih ingat state lama
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

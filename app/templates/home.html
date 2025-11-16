@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChatSentri</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- AOS Animation -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0a0f1c;
+      --panel:#0f172a;
+      --cyan:#64ffda;
+      --cyan-soft:rgba(100,255,218,.18);
+      --purple:#9333ea;
+      --blue:#38bdf8;
+      --text:#e2e8f0;
+      --muted:#94a3b8;
+      --border:rgba(56,189,248,.35);
+    }
+
+    body{
+      font-family:'Poppins',sans-serif;
+      background: radial-gradient(1000px 600px at 10% -10%,#0f172a 0%,#000 70%) fixed, var(--bg);
+      color:#fff; overflow-x:hidden;
+    }
+
+/* ===== Navbar (blur + shrink) ===== */
+.custom-navbar{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  background:rgba(10,25,47,.75); backdrop-filter:blur(10px);
+  transition:all .25s ease;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.custom-navbar.scrolled{
+  background:rgba(10,25,47,.9);
+  box-shadow:var(--shadow);
+}
+.brand-name{ 
+  font-family:'Orbitron', sans-serif; 
+  letter-spacing:.6px; 
+  color:var(--cyan)!important; 
+  text-shadow:0 0 10px var(--cyan); 
+}
+.nav-underline .nav-link{ 
+  position:relative; 
+  color:#cfe6ff!important; 
+  margin:0 10px; 
+}
+.nav-underline .nav-link::after{
+  content:""; 
+  position:absolute; 
+  left:0; bottom:-6px; 
+  height:2px; width:0; 
+  background:linear-gradient(90deg,var(--cyan),var(--violet));
+  transition:width .25s;
+}
+.nav-underline .nav-link:hover::after{ width:100%; }
+.neon-btn{ 
+  border:1px solid var(--cyan); 
+  color:var(--cyan); 
+  background:transparent; 
+}
+.neon-btn:hover{ 
+  background:var(--cyan); 
+  color:#00121a; 
+  box-shadow:0 0 10px var(--cyan), 0 0 20px var(--cyan); 
+}
+
+
+    /* ===== HERO ===== */
+    .hero{ min-height:100vh; display:flex; align-items:center; position:relative; overflow:hidden; }
+    .cyber-grid{
+      position:absolute; inset:0;
+      background:
+        linear-gradient(90deg, rgba(0,255,255,.05) 1px, transparent 1px),
+        linear-gradient(rgba(0,255,255,.05) 1px, transparent 1px);
+      background-size:50px 50px; animation:moveGrid 18s linear infinite;
+      mask-image: radial-gradient(circle at 50% 0%, black 35%, transparent 75%);
+    }
+    @keyframes moveGrid{ from{background-position:0 0} to{background-position:50px 50px} }
+
+    .hero h1{
+      font-size: clamp(2.4rem, 5vw, 4.3rem);
+      font-family:'Orbitron',sans-serif;
+      text-shadow:0 0 15px #0ff, 0 0 25px var(--blue);
+      letter-spacing:1px;
+    }
+    .typing{ border-right:3px solid #0ff; display:inline-block; white-space:nowrap; overflow:hidden;
+      animation:typing 4s steps(30,end), blink .7s step-end infinite;
+    }
+    @keyframes typing{ from{width:0} to{width:100%} }
+    @keyframes blink{ 50%{border-color:transparent} }
+
+    .hero .lead{ color:#cbd5e1; font-size:1.15rem; }
+
+    .btn-primary{
+      background:linear-gradient(90deg, #06b6d4, #9333ea); border:none;
+      box-shadow:0 0 15px rgba(147,51,234,.6);
+    }
+    .btn-primary:hover{ transform:translateY(-3px); box-shadow:0 0 25px rgba(147,51,234,.9); }
+
+    .btn-outline-light{ border:2px solid #0ff; color:#0ff;}
+    .btn-outline-light:hover{ background:#0ff; color:#000; box-shadow:0 0 15px #0ff;}
+      /* 🔥 Highlight Keyword Style */
+  .kw-hit {
+    color: #00fff2; /* cyan glow */
+    font-weight: 800;
+    text-shadow: 0 0 8px rgba(0, 255, 242, 0.9), 
+                 0 0 16px rgba(0, 255, 242, 0.6), 
+                 0 0 24px rgba(0, 255, 242, 0.4);
+    animation: pulse-glow 2s infinite;
+    letter-spacing: 1px;
+  }
+
+  @keyframes pulse-glow {
+    0% { text-shadow: 0 0 8px rgba(0, 255, 242, 0.9), 0 0 16px rgba(0, 255, 242, 0.6); }
+    50% { text-shadow: 0 0 16px rgba(0, 255, 242, 1), 0 0 32px rgba(0, 255, 242, 0.8); }
+    100% { text-shadow: 0 0 8px rgba(0, 255, 242, 0.9), 0 0 16px rgba(0, 255, 242, 0.6); }
+  }
+    /* ===== THREAT TICKER ===== */
+    .threat-ticker{
+      position:relative; overflow:hidden; background:rgba(15,23,42,.85);
+      border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    }
+    .threat-track{
+      display:flex; gap:40px; padding:14px 0; white-space:nowrap;
+      animation:marquee 22s linear infinite;
+    }
+    @keyframes marquee{ 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .tag{
+      border:1px solid var(--border); padding:6px 14px; border-radius:999px;
+      color:var(--text); background:rgba(56,189,248,.08);
+      text-transform:uppercase; letter-spacing:.8px; font-weight:700;
+      box-shadow:0 0 12px rgba(56,189,248,.25);
+    }
+    .tag.critical{ color:#ff7b7b; border-color:rgba(255,123,123,.5); box-shadow:0 0 12px rgba(255,123,123,.35); }
+    .tag.alert{ color:#ffd166; border-color:rgba(255,209,102,.5); }
+
+    /* ===== FEATURES (forensic vibe) ===== */
+    .features{ padding:90px 0; background:var(--panel); }
+    .section-title{ font-family:'Orbitron',sans-serif; letter-spacing:.5px;}
+    .section-title .accent{ color:var(--cyan); text-shadow:0 0 10px var(--cyan); }
+    .feature-card{
+      background:rgba(30,41,59,.85);
+      border:1px solid var(--border); border-radius:20px; padding:28px; text-align:center; transition:.25s;
+    }
+    .feature-card:hover{ transform:translateY(-8px); box-shadow:0 0 25px rgba(0,255,255,.3); }
+    .feature-card i{ font-size:40px; margin-bottom:16px; color:#0ff; text-shadow:0 0 15px #0ff; }
+    .feature-card h5{ font-weight:700; }
+    .muted{ color:var(--muted); }
+
+   
+    /* ===== TIMELINE ===== */
+    .timeline-section{ padding:90px 0; background:#0a0f1c; }
+    .timeline{ position:relative; max-width:900px; margin:auto; }
+    .timeline::before{
+      content:''; position:absolute; width:6px; top:0; bottom:0; left:50%; margin-left:-3px;
+      background:linear-gradient(to bottom, #0ff, #9333ea);
+      box-shadow:0 0 14px rgba(147,51,234,.5);
+    }
+    .timeline-item{ padding:20px 40px; position:relative; width:50%; }
+    .timeline-item .content{
+      padding:20px; background:rgba(30,41,59,.85); border-radius:12px;
+      border:1px solid var(--border); box-shadow:0 0 15px rgba(0,255,255,.2);
+    }
+    .timeline-item.left{ left:0; } .timeline-item.right{ left:50%; }
+    .timeline-item::after{
+      content:''; position:absolute; width:20px; height:20px; top:20px; right:-10px;
+      background:#0ff; border:3px solid var(--purple); border-radius:50%; z-index:1;
+      box-shadow:0 0 14px rgba(147,51,234,.8);
+    }
+    .timeline-item.right::after{ left:-10px; right:auto; }
+
+    /* ===== TRUST/FOOTER ===== */
+    .trust-badges img{ opacity:.75; filter:grayscale(100%); transition:.2s; }
+    .trust-badges img:hover{ opacity:1; filter:none; }
+
+    footer{
+      background:#0f172a; padding:30px; text-align:center; border-top:1px solid rgba(0,255,255,.2);
+      color:#94a3b8; position:relative; overflow:hidden;
+    }
+    footer::before{
+      content:''; position:absolute; inset:0;
+      background:url('https://i.ibb.co/hYV3n9V/matrix-code.gif') center/cover; opacity:.15; z-index:0;
+    }
+    footer p{ position:relative; z-index:1; }
+
+    /* Small helpers */
+    .badge-soft{ background:rgba(100,255,218,.12); border:1px solid var(--border); color:var(--cyan); }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar navbar-expand-lg navbar-dark py-3 custom-navbar">
+    <div class="container-fluid">
+      <a class="navbar-brand brand-name d-flex align-items-center" href="{{ url_for('main_bp.home') }}">
+        <img src="{{ url_for('static', filename='logo1.png') }}" alt="ChatSentri" width="40" class="me-2">
+        ChatSentri
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navBar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+    <div id="navBar" class="collapse navbar-collapse">
+      <div class="navbar-nav mx-auto nav-underline">
+        <a class="nav-link" href="{{ url_for('analysis_bp.services') }}">Services</a>
+        <a class="nav-link" href="{{ url_for('analysis_bp.insights') }}">Insights</a>
+        <a class="nav-link" href="{{ url_for('main_bp.tutorial') }}">Tutorial</a>
+        <a class="nav-link" href="{{ url_for('main_bp.contact') }}">Contact</a>
+        <a class="nav-link" href="{{ url_for('main_bp.faq') }}">FAQ</a>
+      </div>
+
+        {% if current_user.is_authenticated %}
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-secondary small">Signed in as</span>
+          <span class="badge rounded-pill text-dark" style="background:var(--cyan)">{{ current_user.username }}</span>
+          <form action="{{ url_for('auth_bp.logout') }}" method="POST" class="ms-2">
+            <button class="btn btn-sm neon-btn rounded-pill px-3">Logout</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+<!-- Spacer for fixed navbar -->
+<div style="height:78px"></div>
+
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="cyber-grid"></div>
+  <div class="container position-relative" data-aos="zoom-in">
+    <div class="text-center">
+      <span class="badge badge-soft rounded-pill mb-3">
+        <i class="bi bi-fingerprint me-1"></i> Let's start your forensic journey
+      </span>
+      <h1 class="mb-3"><span class="typing">WELCOME TO CHATSENTRI</span></h1>
+      <p class="lead mx-auto" style="max-width:720px;">
+        AI-powered intelligence to trace 
+        <span class="kw-hit">SCAM</span> in real-time &
+        highlight <span class="kw-hit">PHISHING</span> indicators instantly.
+      </p>
+      <div class="mt-4">
+        <a href="{{ url_for('analysis_bp.services') }}" class="btn btn-primary btn-lg rounded-pill px-4"><i class="bi bi-rocket-takeoff me-2"></i>START ANLYSIS</a>
+        <a href="{{ url_for('main_bp.tutorial') }}" class="btn btn-outline-light btn-lg rounded-pill px-4 ms-2"><i class="bi bi-lightning-charge me-2"></i>HOW TO START?</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== THREAT TICKER ===== -->
+<div class="threat-ticker">
+  <div class="container">
+    <div class="threat-track">
+    <span class="tag critical"><i class="bi bi-exclamation-triangle-fill me-1"></i> Phishing</span>
+    <span class="tag"><i class="bi bi-bug-fill me-1"></i> SCAM</span>
+    <span class="tag critical"><i class="bi bi-exclamation-triangle-fill me-1"></i> Phishing</span>
+    <span class="tag"><i class="bi bi-bug-fill me-1"></i> SCAM</span>  
+    <span class="tag critical"><i class="bi bi-exclamation-triangle-fill me-1"></i> Phishing</span>
+    <span class="tag"><i class="bi bi-bug-fill me-1"></i> SCAM</span>
+
+      <!-- loop second time for seamless marquee -->
+    <span class="tag critical"><i class="bi bi-exclamation-triangle-fill me-1"></i> Phishing</span>
+    <span class="tag"><i class="bi bi-bug-fill me-1"></i> SCAM</span>
+    <span class="tag critical"><i class="bi bi-exclamation-triangle-fill me-1"></i> Phishing</span>
+    <span class="tag"><i class="bi bi-bug-fill me-1"></i> SCAM</span>  
+    <span class="tag critical"><i class="bi bi-exclamation-triangle-fill me-1"></i> Phishing</span>
+    <span class="tag"><i class="bi bi-bug-fill me-1"></i> SCAM</span>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== WHY CHOOSE US / FEATURES ===== -->
+<section id="why" class="features">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title" data-aos="fade-up">
+        Why Choose <span class="accent">ChatSentri</span>?
+      </h2>
+      <p class="muted">Next-gen forensic detection with cyber-grade precision.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4" data-aos="zoom-in">
+        <div class="feature-card h-100">
+          <i class="bi bi-shield-lock"></i>
+          <h5>AI-Powered Security</h5>
+          <p class="muted">Advanced NLP to identify <span class="kw-hit">phishing</span>, <span class="kw-hit">ransomware</span>, and <span class="kw-hit">fraud</span> patterns.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="zoom-in" data-aos-delay="150">
+        <div class="feature-card h-100">
+          <i class="bi bi-speedometer2"></i>
+          <h5>Real-Time Detection</h5>
+          <p class="muted">Instantly flags <span class="kw-hit">suspicious</span> links, domains, and behavior anomalies.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="zoom-in" data-aos-delay="300">
+        <div class="feature-card h-100">
+          <i class="bi bi-lightning-charge"></i>
+          <h5>Cyber Insights</h5>
+          <p class="muted">Clear forensic reports with highlighted <span class="kw-hit">indicators</span> and <span class="kw-hit">evidence</span>.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4" data-aos="zoom-in" data-aos-delay="450">
+        <div class="feature-card h-100">
+          <i class="bi bi-fingerprint"></i>
+          <h5>Hash Verification</h5>
+          <p class="muted">Validate evidence integrity using <span class="kw-hit">SHA-256</span> & chain-of-custody logs.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="zoom-in" data-aos-delay="600">
+        <div class="feature-card h-100">
+          <i class="bi bi-search"></i>
+          <h5>OSINT Pivot</h5>
+          <p class="muted">Pivot across alias, email, phone, domain for <span class="kw-hit">threat intel</span>.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="zoom-in" data-aos-delay="750">
+        <div class="feature-card h-100">
+          <i class="bi bi-terminal"></i>
+          <h5>Timeline Rebuild</h5>
+          <p class="muted">Reconstruct incident timeline with <span class="kw-hit">artefact</span> correlation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== TIMELINE ===== -->
+<section class="timeline-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title" data-aos="fade-up">How It Works</h2>
+      <p class="muted">4 steps to full forensic scam detection.</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item left" data-aos="fade-right">
+        <div class="content">
+          <h5>Step 1: Upload</h5>
+          <p>Securely upload chat logs or suspicious files.</p>
+        </div>
+      </div>
+      <div class="timeline-item right" data-aos="fade-left">
+        <div class="content">
+          <h5>Step 2: AI Detection</h5>
+          <p>Our engine scans for phishing patterns in seconds.</p>
+        </div>
+      </div>
+      <div class="timeline-item left" data-aos="fade-right">
+        <div class="content">
+          <h5>Step 3: Report</h5>
+          <p>Receive detailed forensic reports instantly.</p>
+        </div>
+      </div>
+      <div class="timeline-item right" data-aos="fade-left">
+        <div class="content">
+          <h5>Step 4: Protect</h5>
+          <p>Get recommendations to stay protected.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>© 2025 ChatSentri. All Rights Reserved.</p>
+</footer>
+
+<!-- ===== SCRIPTS ===== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 1000, once: true });
+
+// Navbar shrink on scroll
+document.addEventListener('scroll', () => {
+  document.querySelector('.custom-navbar')
+    .classList.toggle('scrolled', window.scrollY > 12);
+});
+
+
+
+  const scanInput = document.getElementById('scanInput');
+  const scanOutput = document.getElementById('scanOutput');
+  const btnHighlight = document.getElementById('btnHighlight');
+  const btnClear = document.getElementById('btnClear');
+
+  function escapeHTML(str){
+    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function highlightText(text){
+    let safe = escapeHTML(text);
+    // Sort by length to avoid partial overlaps
+    const sorted = [...suspicious].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+    const regex = new RegExp("\\b(" + sorted.join("|") + ")\\b","gi");
+    return safe.replace(regex, (m)=>`<span class="kw-hit">${m}</span>`);
+  }
+
+  btnHighlight.addEventListener('click', ()=>{
+    const val = scanInput.value.trim();
+    scanOutput.innerHTML = val ? highlightText(val) : '<span class="muted">Tiada teks dimasukkan.</span>';
+  });
+
+  btnClear.addEventListener('click', ()=>{
+    scanInput.value = "";
+    scanOutput.innerHTML = '<span class="muted">Output akan muncul di sini dengan <span class="kw-hit">highlight</span>.</span>';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+login
+insights page fonts & languange
+total file change to sentences ( dashboard )tebal kan
+percent - > change to range 0 - 20 - 40 - 60 - 80 - 100 with recommendation ( show on 80 above )
+difficult to build as a app sbb need to build app multiple ( different os ) ( static web based )
+redandant username/email ( hit the email ( validate the email like receive link) ) -SSO
+integrate fire base 
+admin no need to see privacy

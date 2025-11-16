@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register • ChatSentri</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --bg:#050c12; --card:#0b0f19; --field:#111827;
+      --muted:#a8b3c7; --text:#eaf6ff; --cyan:#00ffd5; --blue:#00a2ff;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; background:
+        radial-gradient(1200px 800px at 20% -10%, #0e2436 0%, transparent 60%),
+        radial-gradient(800px 600px at 120% 120%, #071a26 0%, transparent 60%),
+        var(--bg);
+      color:var(--text); display:flex; align-items:center; justify-content:center; overflow-x:hidden;
+    }
+    .bg-anim:before,.bg-anim:after{
+      content:""; position:fixed; inset:-20%;
+      background:
+        radial-gradient(35% 35% at 30% 30%, rgba(0,255,213,.12), transparent 60%),
+        radial-gradient(25% 25% at 75% 70%, rgba(138,92,255,.12), transparent 60%);
+      filter: blur(40px); animation: floaty 22s infinite linear; pointer-events:none; z-index:-1; opacity:.8;
+    }
+    .bg-anim:after{
+      animation-duration: 32s; animation-direction: reverse;
+      background:
+        radial-gradient(30% 30% at 20% 80%, rgba(0,162,255,.10), transparent 60%),
+        radial-gradient(20% 20% at 80% 20%, rgba(0,255,213,.10), transparent 60%);
+    }
+    @keyframes floaty{ 0%{transform:translate3d(0,0,0) rotate(0)} 50%{transform:translate3d(-2%,1%,0) rotate(180deg)} 100%{transform:translate3d(0,0,0) rotate(360deg)} }
+
+    .auth-wrap{ width:min(560px, 92vw); padding:18px; }
+    .auth-card{
+      position:relative; border-radius:22px; background:var(--card);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset, 0 20px 60px rgba(0,0,0,.55), 0 0 40px rgba(0,255,213,.08);
+      overflow:hidden;
+    }
+    .auth-card:before{
+      content:""; position:absolute; inset:-1px; border-radius:24px; padding:1px; pointer-events:none;
+      background:linear-gradient(135deg, rgba(0,255,213,.7), rgba(0,162,255,.65), rgba(138,92,255,.65));
+      /* Safari & Chrome */
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+
+      /* Standard (Firefox, Edge Chromium, etc.) */
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; animation:pulse 3.5s ease-in-out infinite; opacity:.9;
+    }
+    @keyframes pulse{ 0%,100%{filter:drop-shadow(0 0 6px rgba(0,255,213,.35))} 50%{filter:drop-shadow(0 0 14px rgba(0,162,255,.45))} }
+
+    .brand-head{
+      display:flex; align-items:center; gap:12px; padding:18px 20px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      background: linear-gradient(90deg, rgba(0,255,213,.12), rgba(0,162,255,.10), rgba(138,92,255,.12));
+    }
+    .brand-logo img{ width:40px; height:40px; object-fit:contain; border-radius:10px; }
+    .brand-text small{ color:var(--muted); }
+    .card-body{ padding:22px; }
+
+    .form-label{ font-weight:700; color:#cfe6ff; }
+    .input-wrap{ position:relative; }
+    .input-wrap .icon{ position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.8; pointer-events:none; }
+    .form-control{
+      background:var(--field); border:1px solid rgba(255,255,255,.08);
+      color:var(--text); border-radius:12px; padding:11px 12px 11px 40px; transition:.2s;
+    }
+    .form-control::placeholder{ color:#8fa3b8; }
+    .form-control:focus{ border-color:transparent; outline:none; box-shadow:0 0 0 2px rgba(0,255,213,.35), 0 0 26px rgba(0,162,255,.18); }
+
+    .toggle-eye{ position:absolute; right:10px; top:50%; transform:translateY(-50%); background:transparent; border:0; color:#a8b3c7; opacity:.85; }
+    .toggle-eye:hover{ color:#fff; }
+
+    .helper{ font-size:.85rem; color:var(--muted); }
+    .pw-list{ list-style:none; padding-left:0; margin:.35rem 0 0 0; }
+    .pw-list li{ font-size:.82rem; line-height:1.1rem; color:#f2b4b4; }
+    .pw-list li.ok{ color:#9ff7c8; }
+    .pw-list .dot{ display:inline-block; width:.55rem; height:.55rem; border-radius:999px; margin-right:.4rem; background:#ff8181; }
+    .pw-list li.ok .dot{ background:#34d399; }
+
+    .btn-google{ background:#fff; color:#111; border:1px solid #e5e7eb; border-radius:12px; padding:10px 14px; font-weight:600; }
+    .btn-google:hover{ filter:brightness(.98); }
+    .btn-cta{
+      background:linear-gradient(90deg, var(--cyan), var(--blue)); border:none; color:#001318; font-weight:800; border-radius:12px;
+      padding:12px 14px; letter-spacing:.2px; box-shadow:0 6px 22px rgba(0,255,213,.18); transition:transform .15s, box-shadow .15s;
+    }
+    .btn-cta:hover{ transform:translateY(-1px); box-shadow:0 10px 28px rgba(0,162,255,.22); }
+    .foot-note{ color:#9fb3c9; font-size:.95rem; }
+    .foot-note a{ color:#cfe6ff; text-decoration:none; }
+    .foot-note a:hover{ text-decoration:underline; }
+
+    .invalid-feedback{ display:block; }
+    .is-invalid{ border-color:#dc3545 !important; }
+  </style>
+</head>
+<body class="bg-anim">
+
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <!-- Brand -->
+      <div class="brand-head">
+        <div class="brand-logo">
+          <img src="{{ url_for('static', filename='logo1.png') }}" alt="ChatSentri Logo">
+        </div>
+        <div class="brand-text">
+          <h6 class="mb-0">CHATSENTRI</h6>
+          <small>AI-Powered Forensic Analysis</small>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="card-body">
+        <h3 class="mb-1">Create your account</h3>
+        <p class="helper mb-3">Free registration. No credit card required.</p>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} mb-3" role="alert">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+      <button type="button" id="googleBtn" class="btn btn-google w-100 mb-3">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" class="me-2" alt="">
+        Continue with Google
+      </button>
+
+
+        <div class="text-center text-secondary small my-2">— or continue with email —</div>
+
+        <!-- WTForms form (client-side handled) -->
+        <form id="registerForm" method="POST" action="#" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.username.label(class="form-label") }}
+            <div class="input-wrap">
+              <span class="icon" aria-hidden="true">👤</span>
+              {{ form.username(
+                   class_="form-control" + (' is-invalid' if form.username.errors else ''),
+                   id="username",
+                   placeholder="e.g. john_doe",
+                   autocomplete="username",
+                   autocapitalize="off",
+                   spellcheck="false"
+              ) }}
+            </div>
+            {% for err in form.username.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            <div class="input-wrap">
+              <span class="icon" aria-hidden="true">✉️</span>
+              {{ form.email(
+                   class_="form-control" + (' is-invalid' if form.email.errors else ''),
+                   id="email",
+                   placeholder="you@example.com",
+                   autocomplete="email",
+                   inputmode="email",
+                   autocapitalize="off",
+                   spellcheck="false"
+              ) }}
+            </div>
+            {% for err in form.email.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-2">
+            {{ form.password.label(class="form-label") }}
+            <div class="input-wrap">
+              <span class="icon" aria-hidden="true">🔒</span>
+              {{ form.password(
+                   class_="form-control" + (' is-invalid' if form.password.errors else ''),
+                   id="password",
+                   placeholder="8+ characters",
+                   autocomplete="new-password"
+              ) }}
+              <button type="button" class="toggle-eye" data-target="#password" aria-label="Show/Hide password">👁️</button>
+            </div>
+            {% for err in form.password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            <ul class="pw-list" id="pwList" aria-live="polite">
+              <li data-rule="len"><span class="dot"></span>At least 8 characters</li>
+              <li data-rule="num"><span class="dot"></span>Contains a number</li>
+              <li data-rule="upper"><span class="dot"></span>Contains an uppercase letter</li>
+              <li data-rule="sym"><span class="dot"></span>Contains a symbol</li>
+            </ul>
+          </div>
+
+          <div class="mb-3">
+            {{ form.confirm_password.label(class="form-label") }}
+            <div class="input-wrap">
+              <span class="icon" aria-hidden="true">🔐</span>
+              {{ form.confirm_password(
+                   class_="form-control" + (' is-invalid' if form.confirm_password.errors else ''),
+                   id="confirm",
+                   placeholder="Re-enter password",
+                   autocomplete="new-password"
+              ) }}
+              <button type="button" class="toggle-eye" data-target="#confirm" aria-label="Show/Hide confirm password">👁️</button>
+            </div>
+            {% for err in form.confirm_password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="form-check agree mb-3">
+            <input class="form-check-input" type="checkbox" id="agree" name="agree" required>
+            <label class="form-check-label small" for="agree">
+              I agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.
+            </label>
+          </div>
+
+          <button id="submitBtn" class="btn btn-cta w-100" type="submit">Sign Up</button>
+          <div id="formError" class="text-danger small mt-2" role="alert" style="display:none;"></div>
+        </form>
+
+        <p class="text-center foot-note mt-3 mb-1">
+          Already have an account?
+          <a href="{{ url_for('login') }}">Log in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+<!-- Firebase SDK (compat) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script>
+  // Firebase config — pastikan sama dengan Project Settings
+  const firebaseConfig = {
+    apiKey: "AIzaSyClXPROyHJi6BZALlNjd7RhB6TXJQ6Au6w",
+    authDomain: "chatsentri.firebaseapp.com",
+    projectId: "chatsentri",
+    storageBucket: "chatsentri.firebasestorage.app",
+    messagingSenderId: "997384402376",
+    appId: "1:997384402376:web:1cf1ef29e54950e1287cfd",
+    measurementId: "G-W9YZT6SC0F"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  firebase.auth().setPersistence('local');
+
+  (function () {
+    const regForm   = document.getElementById('registerForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const errBox    = document.getElementById('formError');
+
+    // Toggle mata
+    document.querySelectorAll('.toggle-eye').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const input = document.querySelector(btn.dataset.target);
+        if(!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+    });
+
+    // Daftar dengan email + password + hantar verification
+    if (regForm) {
+      regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errBox.style.display = 'none'; errBox.textContent = '';
+        submitBtn.disabled = true; submitBtn.textContent = 'Creating account...';
+
+        const username = document.getElementById('username')?.value.trim();
+        const email    = document.getElementById('email')?.value.trim();
+        const password = document.getElementById('password')?.value;
+
+        try {
+          const cred = await firebase.auth().createUserWithEmailAndPassword(email, password);
+          if (username) await cred.user.updateProfile({ displayName: username });
+
+          await cred.user.sendEmailVerification({
+            url: window.location.origin + '/login',
+            handleCodeInApp: false
+          });
+
+          await firebase.auth().signOut();
+          alert('Verification email sent. Please check your inbox (and spam).');
+          window.location.href = '/login';
+        } catch (err) {
+          errBox.textContent = err.message || 'Registration failed.';
+          errBox.style.display = 'block';
+          submitBtn.disabled = false; submitBtn.textContent = 'Sign Up';
+        }
+      });
+    }
+
+    // Google Sign-In
+    const googleBtn = document.getElementById('googleBtn');
+    if (googleBtn) {
+      googleBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          let cred;
+          try { cred = await firebase.auth().signInWithPopup(provider); }
+          catch { await firebase.auth().signInWithRedirect(provider); return; }
+
+          const idToken = await cred.user.getIdToken();
+          const res = await fetch('/sessionLogin', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ idToken })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Session login failed');
+          window.location.href = '/';
+        } catch (err) {
+          errBox.textContent = err.message || 'Google sign-in failed.';
+          errBox.style.display = 'block';
+        }
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>

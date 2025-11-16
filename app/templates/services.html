@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChatSentri - Services</title>
+
+  <!-- Libs -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css"/>
+
+  <style>
+    :root{
+      --bg:#0b1020; --ink:#e8f0ff; --muted:#99a7bf;
+      --panel:#0f1528; --panel2:#0a0f1f; --line:rgba(255,255,255,.09);
+      --cyan:#22d3ee; --lime:#22c55e; --violet:#8b5cf6; --red:#ef4444;
+    }
+
+    html{scroll-behavior:smooth}
+    body{
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(34,211,238,.12), transparent 60%),
+        radial-gradient(1000px 600px at -10% 120%, rgba(139,92,246,.10), transparent 60%),
+        var(--bg);
+      color:var(--ink);
+      font-family:'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x:hidden;
+    }
+
+    /* ===== Navbar (blur + shrink) ===== */
+    .custom-navbar{
+      position:fixed; top:0; left:0; right:0; z-index:50;
+      background:rgba(10,25,47,.75); backdrop-filter:blur(10px);
+      transition:all .25s ease;
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .custom-navbar.scrolled{ background:rgba(10,25,47,.9); box-shadow:0 8px 28px rgba(0,0,0,.55) }
+    .brand-name{
+      font-family:'Orbitron', sans-serif; letter-spacing:.6px; color:var(--cyan)!important; text-shadow:0 0 10px var(--cyan);
+    }
+    .nav-underline .nav-link{ position:relative; color:#cfe6ff!important; margin:0 10px }
+    .nav-underline .nav-link::after{
+      content:""; position:absolute; left:0; bottom:-6px; height:2px; width:0;
+      background:linear-gradient(90deg,var(--cyan),var(--violet)); transition:width .25s;
+    }
+    .nav-underline .nav-link:hover::after{ width:100% }
+    .neon-btn{ border:1px solid var(--cyan); color:var(--cyan); background:transparent }
+    .neon-btn:hover{ background:var(--cyan); color:#00121a; box-shadow:0 0 10px var(--cyan), 0 0 20px var(--cyan) }
+
+    /* ===== HERO ===== */
+    .hero{
+      position:relative; text-align:center; padding:100px 20px;
+      border-radius:22px; margin-bottom:50px; overflow:hidden;
+      background:
+        radial-gradient(1200px 520px at 70% -10%, rgba(34,197,94,.22), transparent 65%),
+        radial-gradient(900px 520px at 10% 120%, rgba(34,211,238,.18), transparent 60%),
+        linear-gradient(135deg, var(--panel), var(--panel2));
+      border:1px solid var(--line);
+    }
+    .hero::before{
+      content:""; position:absolute; inset:0; opacity:.18; pointer-events:none;
+      background:
+        linear-gradient(transparent 23px, rgba(34,211,238,.22) 24px),
+        linear-gradient(90deg, transparent 23px, rgba(34,211,238,.22) 24px);
+      background-size:26px 26px; animation:drift 18s linear infinite;
+      mask-image: radial-gradient(800px 380px at 50% 0%, black 30%, transparent 70%);
+    }
+    @keyframes drift{to{transform:translateY(26px)}}
+    .hero h1{
+      font-size:3rem; font-weight:800; letter-spacing:.3px; margin-bottom:6px;
+      background:linear-gradient(90deg, var(--cyan), #4ade80, var(--violet));
+        -webkit-background-clip: text;background-clip: text;
+        -webkit-text-fill-color: transparent; color: transparent;    }
+    .hero p{font-size:1.05rem; color:var(--muted)}
+    .hero .btn{box-shadow:0 0 14px rgba(34,197,94,.45); transition:.25s}
+    .hero .btn:hover{transform:translateY(-2px); box-shadow:0 0 24px rgba(34,197,94,.75)}
+
+    /* ===== Upload redesign + highlights ===== */
+    .upload-panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px;
+    }
+    .upload-title{ display:flex;align-items:center;gap:10px;margin-bottom:8px }
+    .upload-title .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: var(--cyan); box-shadow:0 0 12px var(--cyan);
+    }
+    .req-row{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{
+      display:inline-flex;align-items:center;gap:8px;
+      background: rgba(34,211,238,.09); border:1px solid rgba(34,211,238,.35);
+      color:#cfeaff; padding:8px 10px;border-radius:999px;font-size:.92rem; font-weight:700;
+    }
+    .chip i{opacity:.9}
+    .hl{background: linear-gradient(transparent 60%, rgba(34,211,238,.25) 0); font-weight:800;}
+    .hl-strong{font-weight:800;color:#fff}
+    .note-strong{font-weight:700;color:#cfe2ff}
+
+    .upload-box{
+      border:1.5px dashed var(--cyan);
+      border-radius:16px; padding:28px; text-align:center;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      transition:.25s; position:relative; overflow:hidden;
+    }
+    .upload-box:hover, .upload-box.active{border-color:#4ade80; box-shadow:0 0 22px rgba(34,197,94,.25)}
+    .upload-box .lead{font-weight:800}
+    .upload-box small{color:var(--muted)}
+    .upload-box::after{
+      content:""; position:absolute; inset:-40%;
+      background: radial-gradient(closest-side, rgba(34,211,238,.22), transparent 70%) no-repeat;
+      transform: rotate(0deg); opacity:0; pointer-events:none;
+    }
+    .upload-box:hover::after, .upload-box.active::after{
+      opacity:1; animation: sweep 2.8s linear infinite; background-position:-20% -20%;
+    }
+    @keyframes sweep{to{transform:rotate(360deg)}}
+
+    .guides{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px }
+    .card-mini{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line); border-radius:12px; padding:12px; font-size:.95rem
+    }
+    .card-mini h6{font-weight:800;margin:0 0 6px 0}
+    .list-mini{margin:0;padding-left:18px}
+    .list-mini li{margin:2px 0}
+    .badge-soft{
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      border-radius:8px; padding:4px 8px; font-weight:800
+    }
+    .inline-warn{
+      display:flex; align-items:center; gap:8px;
+      background: rgba(239,68,68,.08);
+      border:1px solid rgba(239,68,68,.35);
+      border-left:4px solid #ef4444;
+      border-radius:10px; padding:8px 10px; font-size:.95rem; margin-top:10px
+    }
+
+    /* ===== Platform colored select ===== */
+    #platform.platform-colored{
+      color:#fff; font-weight:800;
+      border-width:2px;
+      text-shadow:0 1px 0 rgba(0,0,0,.25);
+      background-size: 100% 100%;
+      /* fallback bg so text stays readable */
+      background-color:#1b2840;
+    }
+    #platform.platform-colored option{ color:#000 } /* dropdown list stays default */
+
+    /* ===== TABLE / RECORDS ===== */
+    .table-dark{--bs-table-bg:transparent}
+    .table-dark th, .table-dark td{vertical-align:middle}
+    .badge-phishing{background:var(--red); animation:pulse 1.6s infinite}
+    .badge-safe{background:var(--lime)}
+    @keyframes pulse{0%{box-shadow:0 0 0 rgba(239,68,68,.35)}50%{box-shadow:0 0 18px rgba(239,68,68,.6)}100%{box-shadow:0 0 0 rgba(239,68,68,.35)}}
+    tbody tr:hover{background:rgba(255,255,255,.04)!important; transform:scale(1.005); transition:.15s}
+
+    /* ===== SUMMARY CARDS / DASHBOARD ===== */
+    .summary-card{
+      text-align:center; padding:24px; border-radius:16px; margin-bottom:20px;
+      background:linear-gradient(145deg, #111a2f, #0b1226); border:1px solid var(--line);
+      box-shadow:0 10px 30px rgba(0,0,0,.45); transition:.25s;
+    }
+    .summary-card:hover{transform:translateY(-3px); box-shadow:0 16px 36px rgba(0,0,0,.55)}
+    .summary-card h4{margin-bottom:8px; color:#b8c5dd}
+    .summary-card.phishing{border-left:4px solid var(--red)}
+    .summary-card.safe{border-left:4px solid var(--lime)}
+    .counter{font-size:2.1rem; font-weight:800; color:#fff; font-family:'Inter'}
+    #phishingChart{max-height:280px}
+    .recommendation-box{
+      background:linear-gradient(135deg,#101a34,#0a1022); border-left:5px solid var(--violet);
+      padding:18px; border-radius:14px; margin-top:22px; font-size:1.02rem;
+      box-shadow:0 0 20px rgba(139,92,246,.22); transition:.25s
+    }
+    .recommendation-box:hover{transform:translateY(-2px)}
+
+    footer{background:#0a1226; margin-top:50px; border-top:1px solid var(--line)}
+  </style>
+</head>
+<body>
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg navbar-dark py-3 custom-navbar">
+  <div class="container-fluid">
+    <a class="navbar-brand brand-name d-flex align-items-center" href="{{ url_for('main_bp.home') }}">
+      <img src="{{ url_for('static', filename='logo1.png') }}" alt="ChatSentri" width="40" class="me-2">
+      ChatSentri
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navBar">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navBar" class="collapse navbar-collapse">
+      <div class="navbar-nav mx-auto nav-underline">
+        <a class="nav-link" href="{{ url_for('analysis_bp.services') }}">Services</a>
+        <a class="nav-link" href="{{ url_for('analysis_bp.insights') }}">Insights</a>
+        <a class="nav-link" href="{{ url_for('main_bp.tutorial') }}">Tutorial</a>
+        <a class="nav-link" href="{{ url_for('main_bp.contact') }}">Contact</a>
+        <a class="nav-link" href="{{ url_for('main_bp.faq') }}">FAQ</a>
+      </div>
+
+      {% if current_user.is_authenticated %}
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-secondary small">Signed in as</span>
+        <span class="badge rounded-pill text-dark" style="background:var(--cyan)">
+          {{ current_user.username }}
+        </span>
+        <form action="{{ url_for('auth_bp.logout') }}" method="POST" class="ms-2">
+          <button class="btn btn-sm neon-btn rounded-pill px-3">Logout</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- Spacer for fixed navbar -->
+<div style="height:78px"></div>
+
+<div class="container mt-5">
+  <!-- ===== HERO ===== -->
+  <section class="hero" data-aos="fade-up">
+    <h1>AI-Powered Scam Detection</h1>
+    <p>Detect phishing and scam messages in WhatsApp, Instagram, Telegram & Messenger conversations using NLP & Machine Learning</p>
+    <a href="#upload" class="btn btn-success btn-lg mt-3">Try Now</a>
+  </section>
+
+  <!-- ===== UPLOAD (Redesigned) ===== -->
+  <section id="upload" data-aos="fade-up">
+    <h2 class="mb-2 hl-strong">Upload Conversation</h2>
+    <div class="upload-panel mb-3">
+      <div class="upload-title">
+        <span class="dot"></span>
+        <div>
+          <div class="note-strong">Before you upload</div>
+          <div class="req-row mt-1">
+            <span class="chip"><i class="bi bi-filetype-txt"></i><span class="hl">.txt export</span> only</span>
+            <span class="chip"><i class="bi bi-shield-lock"></i>Data kept <span class="hl">confidential</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form action="{{ url_for('analysis_bp.services') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Platform <span class="badge-soft">required</span></label>
+          <select class="form-select" name="platform" id="platform" required>
+            <option value="" selected disabled>Choose platform…</option>
+            <option value="whatsapp" data-color="#25D366">WhatsApp</option>
+            <option value="instagram" data-color="linear-gradient(90deg,#E1306C,#FCAF45)">Instagram</option>
+            <option value="telegram" data-color="#229ED9">Telegram </option>
+            <option value="messenger" data-color="#006AFF">Messenger</option>
+          </select>
+          <div class="inline-warn mt-2" id="warnPlatform" style="display:none;">
+            <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+            Please select a <strong>platform</strong>.
+          </div>
+        </div>
+
+        <div class="col-md-8">
+          <label class="form-label">Conversation File <span class="badge-soft">.txt</span></label>
+          <input type="file" id="file-upload" name="file" accept=".txt" class="form-control" required>
+
+        </div>
+      </div>
+
+      <!-- Dropzone -->
+      <div class="upload-box mt-3 mb-2" id="dropZone">
+        <div class="lead">Drag & Drop your <span class="hl">.txt</span> here or click to select</div>
+        <small>We’ll normalize formats (WhatsApp/Instagram/Telegram/Messenger). Keep <span class="hl">one message per line</span>.</small>
+      </div>
+
+      <!-- Quick tips -->
+      <div class="guides">
+        <div class="card-mini">
+          <h6 class="text-success"><i class="bi bi-check2-circle"></i> Do</h6>
+          <ul class="list-mini">
+            <li>Use platform’s official <span class="hl">Export Chat</span> to <strong>.txt</strong></li>
+            <li>Keep original <strong>timestamps</strong> & <strong>sender names</strong></li>
+
+          </ul>
+        </div>
+        <div class="card-mini">
+          <h6 class="text-danger"><i class="bi bi-x-circle"></i> Don’t</h6>
+          <ul class="list-mini">
+            <li>Paste screenshots / PDF</li>
+            <li>Edit lines manually (maintain <strong>one-message-per-line</strong>)</li>
+            <li>Remove URLs / account numbers (they are <span class="hl">indicators</span>)</li>
+          </ul>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary mt-3">
+        <i class="bi bi-shield-check me-1"></i> Upload & Analyze
+      </button>
+    </form>
+  </section>
+
+  <!-- ===== RECORDS ===== -->
+  <section class="mt-5" data-aos="fade-up">
+    <h2 class="mb-3">Analysis Records</h2>
+    <table class="table table-dark table-hover rounded">
+      <thead>
+      <tr><th>Date</th><th>Sender</th><th>Status</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+      {% for record in history %}
+      <tr>
+        <td>{{ record.date }}</td>
+        <td>{{ record.sender }}</td>
+        <td>
+          {% if record.status == 'Phishing Detected' %}
+          <span class="badge badge-phishing">🚨 Phishing</span>
+          {% else %}
+          <span class="badge badge-safe">✅ Safe</span>
+          {% endif %}
+        </td>
+        <td>
+          <button class="btn btn-sm btn-outline-info"
+                  data-bs-toggle="modal"
+                  data-bs-target="#detailsModal"
+                  data-message="{{ record.message }}"
+                  data-status="{{ record.status }}">
+            View
+          </button>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== DASHBOARD ===== -->
+  <section class="mt-5" data-aos="fade-up">
+    <h2 class="mb-4">Dashboard</h2>
+    <div class="row">
+      <div class="col-md-7">
+        <div class="summary-card">
+          <h4>Phishing Detection Rate</h4>
+          <div class="d-flex justify-content-center align-items-baseline gap-1">
+            <span class="counter" id="rateCounter">{{ phishing_percentage }}</span><span>%</span>
+          </div>
+        </div>
+        <canvas id="phishingChart"></canvas>
+        <div class="recommendation-box mt-4">
+          <strong>Recommendation:</strong> {{ recommendation }}
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="summary-card phishing">
+          <h4>Phishing Detected</h4>
+          <p class="counter" id="phishCounter">{{ phishing_count }}</p>
+        </div>
+        <div class="summary-card safe">
+          <h4>Safe Messages</h4>
+          <p class="counter" id="safeCounter">{{ safe_count }}</p>
+        </div>
+        <div class="summary-card">
+          <h4>Total Conversations</h4>
+          <p class="counter" id="totalCounter">{{ total_conversations }}</p>
+        </div>
+        <div class="text-center mt-3">
+<a class="btn btn-primary" href="{{ url_for('analysis_bp.download_report_pdf') }}">Download PDF</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-light">
+      <div class="modal-header">
+        <h5 class="modal-title">Message Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p id="modalMessage" style="font-family:'JetBrains Mono', ui-monospace, monospace"></p>
+      </div>
+      <div class="modal-footer">
+        <span id="modalStatus" class="badge"></span>
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="text-center p-3">
+  <small>&copy; 2025 ChatSentri - Forensic Tool</small>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init();
+
+  // Navbar shrink on scroll
+  document.addEventListener('scroll', () => {
+    document.querySelector('.custom-navbar')
+      .classList.toggle('scrolled', window.scrollY > 12);
+  });
+
+  // Counters
+  function animateCounter(id, target){
+    const el = document.getElementById(id); if(!el) return;
+    let c=0; const t=Number(target)||0; const step=Math.max(1, Math.ceil(t/50));
+    const it=setInterval(()=>{ c+=step; if(c>=t){c=t; clearInterval(it);} el.textContent=c; },28);
+  }
+  animateCounter("rateCounter", Number('{{ phishing_percentage|default(0) }}'));
+  animateCounter("phishCounter", Number('{{ phishing_count|default(0) }}'));
+  animateCounter("safeCounter", Number('{{ safe_count|default(0) }}'));
+  animateCounter("totalCounter", Number('{{ total_conversations|default(0) }}'));
+
+  // Doughnut chart
+  const ctx = document.getElementById('phishingChart')?.getContext('2d');
+  if(ctx){
+    new Chart(ctx, {
+      type:'doughnut',
+      data:{
+        labels:['Phishing','Safe'],
+        datasets:[{ data:[Number('{{ phishing_count|default(0) }}'), Number('{{ safe_count|default(0) }}')],
+          backgroundColor:['#ef4444','#22c55e'], borderWidth:2 }]
+      },
+      options:{ plugins:{ legend:{ labels:{ color:'#eaeaea' }}}}
+    });
+  }
+
+  // Modal populate
+  const detailsModal = document.getElementById('detailsModal');
+  detailsModal?.addEventListener('show.bs.modal', function (event){
+    const button = event.relatedTarget;
+    const message = button.getAttribute('data-message') || '';
+    const status = button.getAttribute('data-status') || '';
+    document.getElementById('modalMessage').textContent = message;
+    const modalStatus = document.getElementById('modalStatus');
+    modalStatus.textContent = status;
+    modalStatus.className = 'badge ' + (status === 'Phishing Detected' ? 'bg-danger' : 'bg-success');
+  });
+
+  // Upload validation + drag & drop
+  (function(){
+    const form = document.getElementById('uploadForm');
+    const sel = document.getElementById('platform');
+    const file = document.getElementById('file-upload');
+    const warnPlatform = document.getElementById('warnPlatform');
+    const warnFile = document.getElementById('warnFile');
+    const dz = document.getElementById('dropZone');
+
+    function show(el, cond){ if(!el) return; el.style.display = cond ? '' : 'none'; }
+
+    // platform colored background
+    function colorizeSelect() {
+      if(!sel) return;
+      const opt = sel.options[sel.selectedIndex];
+      if(!opt || !opt.getAttribute) return;
+      const color = opt.getAttribute('data-color');
+      sel.classList.add('platform-colored');
+      // Reset first
+      sel.style.background = '';
+      sel.style.backgroundImage = '';
+      sel.style.borderColor = '';
+      if (!color) return;
+      if (color.startsWith('linear-gradient')) {
+        sel.style.backgroundImage = color;
+      } else {
+        sel.style.background = color;
+      }
+      sel.style.borderColor = 'rgba(255,255,255,.6)';
+    }
+
+    sel?.addEventListener('change', ()=> {
+      show(warnPlatform, !sel.value);
+      colorizeSelect();
+    });
+    // initialize color if preselected
+    colorizeSelect();
+
+    file?.addEventListener('change', ()=> {
+      const ok = file.files?.[0] && /\.txt$/i.test(file.files[0].name) && file.files[0].size <= 10*1024*1024;
+      show(warnFile, !ok);
+    });
+
+    // drag & drop
+    ['dragenter','dragover'].forEach(ev=> dz?.addEventListener(ev, e=>{
+      e.preventDefault(); dz.classList.add('active');
+    }));
+    ['dragleave','drop'].forEach(ev=> dz?.addEventListener(ev, e=>{
+      e.preventDefault(); dz.classList.remove('active');
+    }));
+    dz?.addEventListener('click', ()=> file?.click());
+    dz?.addEventListener('drop', e=>{
+      const f = e.dataTransfer.files?.[0]; if(!f) return;
+      file.files = e.dataTransfer.files;
+      const ok = /\.txt$/i.test(f.name) && f.size <= 10*1024*1024;
+      show(warnFile, !ok);
+    });
+
+    form?.addEventListener('submit', (e)=>{
+      const validPlatform = !!sel?.value;
+      const f = file?.files?.[0];
+      const validFile = f && /\.txt$/i.test(f.name) && f.size <= 10*1024*1024;
+      show(warnPlatform, !validPlatform);
+      show(warnFile, !validFile);
+      if(!(validPlatform && validFile)) e.preventDefault();
+    });
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

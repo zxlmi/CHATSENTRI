@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ChatSentri — Forensic Tutorial Hub</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Font Awesome Brands -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <!-- Google Fonts: Orbitron (titles) + Inter (body) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --cyan:#00fff6;
+      --purple:#9f0fff;
+      --bg1:#0a0f1e;
+      --bg2:#02040b;
+    }
+
+    /* ===== Base ===== */
+    html,body{height:100%;}
+    body{
+      margin:0; color:#e9f9ff; font-family:'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      min-height:100vh; overflow-x:hidden; position:relative;
+      background: linear-gradient(130deg, #0a0f1e, #101737, #050810, #0f0f25);
+      background-size: 400% 400%;
+      animation: bgShift 18s ease infinite;
+      padding-top: 60px;
+      letter-spacing:.1px;
+    }
+    @keyframes bgShift{
+      0%{ background-position:0% 50%;}
+      50%{ background-position:100% 50%;}
+      100%{ background-position:0% 50%;}
+    }
+
+    /* Neon grid overlay */
+    body::before{
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:
+        linear-gradient(transparent 97%, rgba(0,255,255,0.08) 98%),
+        linear-gradient(90deg, transparent 97%, rgba(0,255,255,0.08) 98%);
+      background-size:40px 40px;
+      animation:gridDrift 12s linear infinite;
+    }
+    @keyframes gridDrift{ 0%{background-position:0 0;} 100%{background-position:40px 40px;} }
+
+    /* Floating particles */
+    .particles{ position:fixed; inset:0; z-index:0; overflow:hidden; }
+    .particles span{
+      position:absolute; display:block; width:4px; height:4px; border-radius:50%;
+      background:rgba(0,255,246,.9); filter: drop-shadow(0 0 6px var(--cyan));
+      animation: floatUp linear infinite; opacity:.85;
+    }
+    .particles span:nth-child(odd){ width:6px; height:6px; animation-duration: 14s; }
+    .particles span:nth-child(even){ width:3px; height:3px; animation-duration: 9s; }
+    @keyframes floatUp{
+      0%{ transform: translateY(100vh) scale(.5); opacity:0;}
+      20%{ opacity:1;}
+      100%{ transform: translateY(-10vh) scale(1.1); opacity:0;}
+    }
+
+/* ===== Navbar (blur + shrink) ===== */
+.custom-navbar{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  background:rgba(10,25,47,.75); backdrop-filter:blur(10px);
+  transition:all .25s ease;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.custom-navbar.scrolled{
+  background:rgba(10,25,47,.9);
+  box-shadow:var(--shadow);
+}
+.brand-name{ 
+  font-family:'Orbitron', sans-serif; 
+  letter-spacing:.6px; 
+  color:var(--cyan)!important; 
+  text-shadow:0 0 10px var(--cyan); 
+}
+.nav-underline .nav-link{ 
+  position:relative; 
+  color:#cfe6ff!important; 
+  margin:0 10px; 
+}
+.nav-underline .nav-link::after{
+  content:""; 
+  position:absolute; 
+  left:0; bottom:-6px; 
+  height:2px; width:0; 
+  background:linear-gradient(90deg,var(--cyan),var(--violet));
+  transition:width .25s;
+}
+.nav-underline .nav-link:hover::after{ width:100%; }
+.neon-btn{ 
+  border:1px solid var(--cyan); 
+  color:var(--cyan); 
+  background:transparent; 
+}
+.neon-btn:hover{ 
+  background:var(--cyan); 
+  color:#00121a; 
+  box-shadow:0 0 10px var(--cyan), 0 0 20px var(--cyan); 
+}
+
+
+    /* Header/Intro */
+    .intro{ position:relative; z-index:2; text-align:center; margin-top: 10%; }
+    .tagline{
+      color:#8fe; letter-spacing:2px; font-size:.95rem;
+      text-shadow:0 0 8px rgba(0,255,255,.6);
+      font-family:'Orbitron', sans-serif;
+    }
+    .title{
+      font-size:2.2rem; margin:.4rem 0 .6rem;
+      color:var(--cyan); text-shadow:0 0 12px var(--cyan), 0 0 28px var(--cyan);
+      font-family:'Orbitron', sans-serif; letter-spacing:.8px;
+    }
+    .subtext{ max-width:880px; margin:0 auto 1.6rem; color:#c9f8f8; opacity:.9;}
+
+    /* Platform icons row */
+    .icon-row{
+      display:flex; flex-wrap:wrap; justify-content:center; gap:28px; z-index:2; position:relative; margin-bottom: 8px;
+    }
+    .platform{
+      --glow: 0 0 0 rgba(0,0,0,0);
+      font-size: 3.4rem; width:92px; height:92px; border-radius:22px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(0,255,246,.25);
+      box-shadow: inset 0 0 18px rgba(0,255,246,.08), var(--glow);
+      background: rgba(7,12,25,.6); backdrop-filter: blur(6px);
+      transition: transform .22s ease, box-shadow .25s ease, filter .25s ease;
+      cursor:pointer;
+    }
+    .platform:hover{
+      transform: translateY(-4px) scale(1.06);
+      filter: brightness(1.15);
+      box-shadow: inset 0 0 22px rgba(0,255,246,.12), 0 0 22px currentColor;
+    }
+
+    /* Placeholder "More Soon" card (clickable) */
+    .platform-soon{
+      border-style:dashed;
+      border-color: rgba(0,255,246,.35);
+      color:#a7fdf8;
+      position:relative;
+      opacity:.95;
+      --glow: 0 0 26px rgba(0,255,246,.15);
+      background:
+        linear-gradient(135deg, rgba(0,255,246,.06), rgba(159,15,255,.06)) border-box;
+      overflow:hidden;
+    }
+    .platform-soon::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.08) 35%, transparent 70%);
+      transform: translateX(-100%);
+      animation: shimmer 3.2s ease-in-out infinite;
+      pointer-events:none;
+    }
+    @keyframes shimmer{
+      0%{ transform: translateX(-120%); }
+      60%{ transform: translateX(120%); }
+      100%{ transform: translateX(120%); }
+    }
+    .platform-soon .plus{
+      font-size:2.2rem;
+      text-shadow:0 0 14px rgba(0,255,246,.8);
+    }
+
+    /* Brand colors + fancy IG gradient text */
+    .i-whatsapp{ color:#25D366; }
+    .i-instagram{
+      color:#d62976;
+      background: linear-gradient(#feda75, #d62976, #962fbf, #4f5bd5);
+      background: -webkit-linear-gradient(#feda75, #d62976, #962fbf, #4f5bd5);
+      -webkit-background-clip: text; background-clip:text;
+      -webkit-text-fill-color: transparent; /* Safari & Chrome */
+      color: transparent;                  /* fallback untuk browser lain */    }
+    .i-telegram{ color:#0088cc; }
+    .i-messenger{ color:#006AFF; }
+
+    /* Small labels under icons */
+    .label{font-size:.85rem; margin-top:6px; opacity:.9; font-family:'Inter', sans-serif;}
+
+    /* Modal cyberpunk styling */
+    .modal-content{
+      background: rgba(10,15,30,.92);
+      border:2px solid var(--cyan);
+      border-radius:16px;
+      box-shadow:0 0 28px var(--cyan);
+      color:#e8ffff;
+      animation: pop .35s ease;
+    }
+    @keyframes pop{ 0%{transform:scale(.9); opacity:0;} 100%{transform:scale(1); opacity:1;} }
+
+    .modal-header{ border-bottom:1px solid rgba(0,255,246,.35); }
+    .btn-close{ filter: invert(1); }
+
+    /* Tabs */
+    .nav-tabs{ border-bottom:1px solid rgba(0,255,255,.25); }
+    .nav-tabs .nav-link{
+      color:var(--cyan); border:none; border-radius:8px; margin-right:6px; font-family:'Orbitron', sans-serif;
+    }
+    .nav-tabs .nav-link.active{
+      background: var(--cyan); color:#001018; font-weight:700;
+    }
+
+    /* Carousel media */
+    .carousel-item img, .carousel-item video{
+      border-radius:12px; box-shadow:0 0 18px rgba(0,255,255,.6);
+      max-height:420px; object-fit:contain; background:#06101a;
+    }
+
+    /* Steps & progress */
+    .step-bar{ display:flex; align-items:center; gap:10px; margin-top:10px;}
+    .step-counter{ color:var(--cyan); text-shadow:0 0 10px var(--cyan); font-size:.95rem; font-family:'Orbitron', sans-serif;}
+    .progress{ height:6px; flex:1; background:rgba(0,255,255,.18); }
+    .progress-bar{ background:var(--cyan); box-shadow:0 0 10px var(--cyan); }
+
+    /* Coming Soon chips */
+    .chip{
+      display:inline-flex; align-items:center; gap:.45rem;
+      border:1px solid rgba(0,255,246,.3);
+      background:rgba(0,255,246,.06);
+      border-radius:999px; padding:.4rem .7rem; margin:.25rem;
+      font-size:.85rem;
+      box-shadow: inset 0 0 12px rgba(0,255,255,.08);
+    }
+    .chip i{font-size:1rem;}
+    .chip .label{opacity:1; margin:0; font-size:.85rem;}
+
+    /* Footer */
+    footer{ position:relative; z-index:2; text-align:center; color:#aee; opacity:.85; font-size:.9rem; padding: 18px 0 28px; }
+
+    @media (max-width: 768px){
+      .title{ font-size:1.8rem;}
+      .platform{ font-size: 2.8rem; width:84px; height:84px; }
+    }
+
+    /* Prefer-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+    /* Keyboard focus ring */
+    .platform:focus-visible, .nav-link:focus-visible, .carousel-control-prev:focus-visible, .carousel-control-next:focus-visible, .btn:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== NAVBAR ===== -->
+  <header>
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar navbar-expand-lg navbar-dark py-3 custom-navbar">
+    <div class="container-fluid">
+      <a class="navbar-brand brand-name d-flex align-items-center" href="{{ url_for('main_bp.home') }}">
+        <img src="{{ url_for('static', filename='logo1.png') }}" alt="ChatSentri" width="40" class="me-2">
+        ChatSentri
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navBar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+    <div id="navBar" class="collapse navbar-collapse">
+      <div class="navbar-nav mx-auto nav-underline">
+        <a class="nav-link" href="{{ url_for('analysis_bp.services') }}">Services</a>
+        <a class="nav-link" href="{{ url_for('analysis_bp.insights') }}">Insights</a>
+        <a class="nav-link" href="{{ url_for('main_bp.tutorial') }}">Tutorial</a>
+        <a class="nav-link" href="{{ url_for('main_bp.contact') }}">Contact</a>
+        <a class="nav-link" href="{{ url_for('main_bp.faq') }}">FAQ</a>
+      </div>
+
+        {% if current_user.is_authenticated %}
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-secondary small">Signed in as</span>
+          <span class="badge rounded-pill text-dark" style="background:var(--cyan)">{{ current_user.username }}</span>
+          <form action="{{ url_for('auth_bp.logout') }}" method="POST" class="ms-2">
+            <button class="btn btn-sm neon-btn rounded-pill px-3">Logout</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+
+<!-- Spacer for fixed navbar -->
+<div style="height:78px"></div>
+
+  </header>
+
+  <!-- Particles -->
+  <div class="particles" aria-hidden="true">
+    <span style="left:6%; animation-delay:0s;"></span>
+    <span style="left:16%; animation-delay:1.2s;"></span>
+    <span style="left:28%; animation-delay:2.4s;"></span>
+    <span style="left:41%; animation-delay:3.6s;"></span>
+    <span style="left:53%; animation-delay:4.8s;"></span>
+    <span style="left:67%; animation-delay:6s;"></span>
+    <span style="left:79%; animation-delay:7.2s;"></span>
+    <span style="left:91%; animation-delay:8.4s;"></span>
+  </div>
+
+  <!-- Intro -->
+  <section class="intro container">
+    <div class="tagline">Digital Forensics Tutorial Hub</div>
+    <h1 class="title">Select a Platform to Begin</h1>
+    <p class="subtext">
+      Step-by-step guidance to export, verify, and upload chat data into <strong>ChatSentri</strong>.
+      Pick a platform below, then choose <strong>App</strong> or <strong>Web</strong> in the modal to follow the steps.
+      <br><small>Tip: use the <strong>←</strong> / <strong>→</strong> keys to navigate steps.</small>
+    </p>
+  </section>
+
+  <!-- Icons -->
+  <section class="container" style="position:relative; z-index:2;">
+    <div class="icon-row">
+      <!-- WhatsApp -->
+      <div class="text-center">
+        <div class="platform i-whatsapp" title="WhatsApp" data-platform="whatsapp" data-bs-toggle="modal" data-bs-target="#platformModal">
+          <i class="fa-brands fa-whatsapp"></i>
+        </div>
+        <div class="label">WhatsApp</div>
+      </div>
+
+      <!-- Instagram -->
+      <div class="text-center">
+        <div class="platform" title="Instagram" data-platform="instagram" data-bs-toggle="modal" data-bs-target="#platformModal">
+          <i class="fa-brands fa-instagram i-instagram"></i>
+        </div>
+        <div class="label">Instagram</div>
+      </div>
+
+      <!-- Telegram -->
+      <div class="text-center">
+        <div class="platform i-telegram" title="Telegram" data-platform="telegram" data-bs-toggle="modal" data-bs-target="#platformModal">
+          <i class="fa-brands fa-telegram"></i>
+        </div>
+        <div class="label">Telegram</div>
+      </div>
+
+      <!-- Messenger -->
+      <div class="text-center">
+        <div class="platform i-messenger" title="Messenger" data-platform="messenger" data-bs-toggle="modal" data-bs-target="#platformModal">
+          <i class="fa-brands fa-facebook-messenger"></i>
+        </div>
+        <div class="label">Messenger</div>
+      </div>
+
+      <!-- FUTURE SUPPORT PLACEHOLDER (CLICKABLE) -->
+      <div class="text-center">
+        <div class="platform platform-soon"
+             role="button"
+             tabindex="0"
+             data-bs-toggle="modal"
+             data-bs-target="#comingSoonModal"
+             title="Click to see upcoming platforms">
+          <i class="fa-solid fa-plus plus"></i>
+        </div>
+        <div class="label">More Soon</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== SINGLE DYNAMIC MODAL ============== -->
+  <div class="modal fade" id="platformModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content" id="modalContent" data-platform="">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">—</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Tabs -->
+          <ul class="nav nav-tabs" id="modeTabs" role="tablist"></ul>
+          <div class="tab-content mt-3" id="modePanes"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== COMING SOON MODAL ============== -->
+  <div class="modal fade" id="comingSoonModal" tabindex="-1" aria-hidden="true" aria-labelledby="comingSoonTitle">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 id="comingSoonTitle" class="modal-title" style="font-family:'Orbitron', sans-serif;">
+            <i class="fa-solid fa-rocket me-2"></i>More Platforms — Coming Soon
+          </h5>
+          <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="mb-2">We’re expanding coverage beyond WhatsApp, Instagram, Telegram, and Messenger.</p>
+          <p class="mb-3">Planned additions include:</p>
+          <div class="d-flex flex-wrap">
+            <span class="chip"><i class="fa-brands fa-tiktok"></i><span class="label">TikTok</span></span>
+            <span class="chip"><i class="fa-brands fa-x-twitter"></i><span class="label">X (Twitter)</span></span>
+            <span class="chip"><i class="fa-brands fa-line"></i><span class="label">LINE</span></span>
+            <span class="chip"><i class="fa-brands fa-weixin"></i><span class="label">WeChat</span></span>
+            <span class="chip"><i class="fa-solid fa-message"></i><span class="label">iMessage (export)</span></span>
+            <span class="chip"><i class="fa-solid fa-shield-halved"></i><span class="label">More on request</span></span>
+          </div>
+
+          <hr class="border-info border-opacity-25 my-4"/>
+
+          <div class="row g-3 align-items-center">
+            <div class="col-md-8">
+              <p class="mb-1"><strong>Want a platform prioritized?</strong></p>
+              <p class="mb-0">Tell us which one you need first. We’ll use your feedback to shape the roadmap.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <a href="{{ url_for('main_bp.contact') }}" class="btn neon-btn rounded-pill px-4">
+                <i class="fa-regular fa-paper-plane me-2"></i>Request a Platform
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-between">
+          <small class="text-info">Note: Availability may vary by platform policy and export format (JSON/HTML/TXT).</small>
+          <button class="btn btn-outline-info rounded-pill" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2025 ChatSentri — Digital Forensic Research & Analysis</footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ===== Navbar shrink on scroll =====
+    (function(){
+      const nb = document.querySelector('.custom-navbar');
+      const onScroll = () => nb.classList.toggle('scrolled', window.scrollY > 10);
+      onScroll(); addEventListener('scroll', onScroll);
+    })();
+
+    // ===== DATA: steps per platform & mode =====
+    // -> Edit/Expand here when adding new platforms/steps
+ const TUTORIALS = {
+  whatsapp: {
+    label: 'WhatsApp',
+    icon: '<i class="fa-brands fa-whatsapp i-whatsapp" aria-hidden="true"></i>',
+    modes: {
+      app: [
+        { title: 'Open WhatsApp → Settings',               media:{ img: '{{ url_for("static", filename="tutorial/whatsapp/app/step1.png") }}' } },
+        { title: 'Chats → Export Chat',                    media:{ img: '{{ url_for("static", filename="tutorial/whatsapp/app/step2.png") }}' } },
+        { title: 'Choose with / without media',            media:{ video: '{{ url_for("static", filename="tutorial/whatsapp/app/step3.mp4") }}' } },
+        { title: 'Save .zip / .txt to device',             media:{ img: '{{ url_for("static", filename="tutorial/whatsapp/app/step4.png") }}' } },
+        { title: 'Upload to ChatSentri',                   media:{ img: '{{ url_for("static", filename="tutorial/common/upload.png") }}' } },
+      ],
+      web: [
+        { title: 'Open WhatsApp Web/Desktop',              media:{ img: '{{ url_for("static", filename="tutorial/whatsapp/ws1.png") }}' } },
+        { title: 'Link device → Settings',                 media:{ img: '{{ url_for("static", filename="tutorial/whatsapp/ws2.png") }}' } },
+        { title: 'Export / Backup (if available)',         media:{ img: '{{ url_for("static", filename="tutorial/whatsapp/ws3.png") }}' } },
+        { title: 'Download archive',                       media:{ img: '{{ url_for("static", filename="tutorial/whatsapp/ws4.png") }}' } },
+        { title: 'Upload to ChatSentri',                   media:{ img: '{{ url_for("static", filename="tutorial/whatsapp/ws5.png") }}' } },
+      ],
+    },
+  },
+
+  instagram: {
+    label: 'Instagram',
+    icon: '<i class="fa-brands fa-instagram i-instagram" aria-hidden="true"></i>',
+    modes: {
+      app: [
+        { title: 'Open Instagram → Settings',              media:{ img: '{{ url_for("static", filename="tutorial/instagram/app/step1.png") }}' } },
+        { title: 'Security → Download Data',               media:{ img: '{{ url_for("static", filename="tutorial/instagram/app/step2.png") }}' } },
+        { title: 'Request download (JSON format)',         media:{ video: '{{ url_for("static", filename="tutorial/instagram/app/step3.mp4") }}' } },
+        { title: 'Check email → download archive',         media:{ img: '{{ url_for("static", filename="tutorial/instagram/app/step4.png") }}' } },
+        { title: 'Upload to ChatSentri',                   media:{ img: '{{ url_for("static", filename="tutorial/common/upload.png") }}' } },
+      ],
+      web: [
+        { title: 'instagram.com → Settings',               media:{ img: '{{ url_for("static", filename="tutorial/instagram/ig1.png") }}' } },
+        { title: 'Privacy & Security → Data Download',     media:{ img: '{{ url_for("static", filename="tutorial/instagram/ig2.png") }}' } },
+        { title: 'Choose JSON → Submit',                   media:{ img: '{{ url_for("static", filename="tutorial/instagram/ig3.png") }}' } },
+        { title: 'Download archive',                       media:{ img: '{{ url_for("static", filename="tutorial/instagram/ig4.png") }}' } },
+        { title: 'Upload to ChatSentri',                   media:{ img: '{{ url_for("static", filename="tutorial/instagram/ig5.png") }}' } },
+      ],
+    },
+  },
+
+  telegram: {
+    label: 'Telegram',
+    icon: '<i class="fa-brands fa-telegram i-telegram" aria-hidden="true"></i>',
+    modes: {
+      app: [
+        { title: 'Open Telegram → Settings → Advanced',    media:{ img: '{{ url_for("static", filename="tutorial/telegram/tele1.png") }}' } },
+        { title: 'Export Telegram Data',                   media:{ img: '{{ url_for("static", filename="tutorial/telegram/app/step2.png") }}' } },
+        { title: 'Select chats & media options',           media:{ img: '{{ url_for("static", filename="tutorial/telegram/app/step3.png") }}' } },
+        { title: 'Export JSON / HTML',                     media:{ img: '{{ url_for("static", filename="tutorial/telegram/app/step4.png") }}' } },
+        { title: 'Upload to ChatSentri',                   media:{ img: '{{ url_for("static", filename="tutorial/common/upload.png") }}' } },
+      ],
+      web: [
+        { title: 'Open Telegram → Settings → Advanced',    media:{ img: '{{ url_for("static", filename="tutorial/telegram/tele1.png") }}' } },
+        { title: 'Settings → Export data (Desktop)',       media:{ img: '{{ url_for("static", filename="tutorial/telegram/tele2.png") }}' } },
+        { title: 'Choose format → Export',                 media:{ img: '{{ url_for("static", filename="tutorial/telegram/tele3.png") }}' } },
+        { title: 'Download archive',                       media:{ img: '{{ url_for("static", filename="tutorial/telegram/tele4.png") }}' } },
+        { title: 'Upload to ChatSentri',                   media:{ img: '{{ url_for("static", filename="tutorial/telegram/tele5.png") }}' } },
+      ],
+    },
+  },
+
+  messenger: {
+    label: 'Messenger',
+    icon: '<i class="fa-brands fa-facebook-messenger i-messenger" aria-hidden="true"></i>',
+    modes: {
+      app: [
+        { title: 'Open Messenger → Settings',              media:{ img: '{{ url_for("static", filename="tutorial/messenger/app/step1.png") }}' } },
+        { title: 'Your information → Download',            media:{ img: '{{ url_for("static", filename="tutorial/messenger/app/step2.png") }}' } },
+        { title: 'Choose Messages only (JSON)',            media:{ video: '{{ url_for("static", filename="tutorial/messenger/app/step3.mp4") }}' } },
+        { title: 'Request → Download archive',             media:{ img: '{{ url_for("static", filename="tutorial/messenger/app/step4.png") }}' } },
+        { title: 'Upload to ChatSentri',                   media:{ img: '{{ url_for("static", filename="tutorial/common/upload.png") }}' } },
+      ],
+      web: [
+        { title: 'facebook.com → Settings & Privacy',      media:{ img: '{{ url_for("static", filename="tutorial/messenger/fb1.png") }}' } },
+        { title: 'Download Your Information',              media:{ img: '{{ url_for("static", filename="tutorial/messenger/fb2.png") }}' } },
+        { title: 'Select Messages (JSON)',                 media:{ img: '{{ url_for("static", filename="tutorial/messenger/fb3.png") }}' } },
+        { title: 'Create file → Download',                 media:{ img: '{{ url_for("static", filename="tutorial/messenger/fb4.png") }}' } },
+        { title: 'Upload to ChatSentri',                   media:{ img: '{{ url_for("static", filename="tutorial/messenger/fb5.png") }}' } },
+      ],
+    },
+  },
+};
+
+    // ===== Utilities =====
+    const qs  = (s, el=document) => el.querySelector(s);
+    const qsa = (s, el=document) => [...el.querySelectorAll(s)];
+    const getParam = (k) => new URLSearchParams(location.search).get(k);
+    const setParam = (obj) => {
+      const u = new URL(location.href);
+      Object.entries(obj).forEach(([k,v]) => v ? u.searchParams.set(k,v) : u.searchParams.delete(k));
+      history.replaceState(null, '', u.toString());
+    };
+
+    const LAST_MODE_KEY = 'chatSentri:lastMode'; // remember App/Web
+
+    function buildModeTabs(platformKey, defaultMode='app'){
+      const tabs = qs('#modeTabs'); const panes = qs('#modePanes');
+      tabs.innerHTML = ''; panes.innerHTML = '';
+      const modes = TUTORIALS[platformKey].modes;
+
+      // restore last mode if available
+      const saved = localStorage.getItem(LAST_MODE_KEY);
+      const startMode = (saved && modes[saved]) ? saved : (modes[defaultMode] ? defaultMode : Object.keys(modes)[0]);
+
+      Object.keys(modes).forEach((modeKey)=>{
+        const active = modeKey === startMode;
+        // tab
+        const li = document.createElement('li'); li.className='nav-item'; li.role='presentation';
+        li.innerHTML = `<button class="nav-link ${active?'active':''}" data-bs-toggle="tab" data-bs-target="#pane-${modeKey}" type="button" role="tab">${modeKey.toUpperCase()}</button>`;
+        tabs.appendChild(li);
+        // pane
+        const pane = document.createElement('div'); pane.className = `tab-pane fade ${active?'show active':''}`; pane.id = `pane-${modeKey}`;
+        pane.innerHTML = `
+          <div id="carousel-${modeKey}" class="carousel slide" data-bs-interval="false">
+            <div class="carousel-inner"></div>
+            <div class="step-bar mt-2">
+              <div class="step-counter"></div>
+              <div class="progress"><div class="progress-bar" role="progressbar"></div></div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carousel-${modeKey}" data-bs-slide="prev" aria-label="Previous step">
+              <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carousel-${modeKey}" data-bs-slide="next" aria-label="Next step">
+              <span class="carousel-control-next-icon"></span>
+            </button>
+          </div>`;
+        panes.appendChild(pane);
+      });
+
+      // insert slides & init
+      Object.entries(modes).forEach(([modeKey, steps])=>{
+        const inner = qs(`#carousel-${modeKey} .carousel-inner`);
+        inner.innerHTML = steps.map((s, i)=>`
+          <div class="carousel-item ${i===0?'active':''} text-center">
+            <h5 style="font-family:'Orbitron', sans-serif;">${s.title}</h5>
+            ${s.media?.img ? `<img loading="lazy" class="d-block w-100 mt-3" src="${s.media.img}" alt="">` : ''}
+            ${s.media?.video ? `
+              <video class="d-block w-100 mt-3" controls>
+                <source src="${s.media.video}" type="video/mp4">
+              </video>` : ''}
+          </div>
+        `).join('');
+
+        initCarousel(`carousel-${modeKey}`);
+      });
+
+      // remember mode
+      qsa('#modeTabs .nav-link').forEach(btn=>{
+        btn.addEventListener('shown.bs.tab', (e)=>{
+          const mode = e.target.textContent.trim().toLowerCase();
+          localStorage.setItem(LAST_MODE_KEY, mode);
+          // reset that mode's carousel to first
+          const sel = e.target.getAttribute('data-bs-target');
+          const car = qs(`${sel} .carousel`);
+          const inst = bootstrap.Carousel.getInstance(car) || new bootstrap.Carousel(car, {interval:false, wrap:true});
+          inst.to(0); updateStepUI(car);
+          setParam({mode});
+        });
+      });
+    }
+
+    // Step UI updater (shared)
+    function updateStepUI(carouselEl){
+      const items = qsa('.carousel-item', carouselEl);
+      const total = items.length || 1;
+      const activeIndex = items.findIndex(i => i.classList.contains('active'));
+      const step = (activeIndex >= 0 ? activeIndex : 0) + 1;
+      const wrapper = carouselEl.closest('.tab-pane') || document;
+      const counter = qs('.step-counter', wrapper);
+      const bar = qs('.progress-bar', wrapper);
+      if(counter) counter.textContent = `Step ${step} of ${total}`;
+      if(bar) bar.style.width = (step/total*100)+'%';
+    }
+
+    function initCarousel(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.addEventListener('slid.bs.carousel', () => updateStepUI(el));
+      updateStepUI(el); // initial
+    }
+
+    // Keyboard nav inside modal
+    addEventListener('keydown', (e)=>{
+      const shown = qs('#platformModal.show');
+      if(!shown) return;
+      const activeCar = qs('.tab-pane.show.active .carousel', shown);
+      if(!activeCar) return;
+      const inst = bootstrap.Carousel.getInstance(activeCar) || new bootstrap.Carousel(activeCar, {interval:false});
+      if(e.key === 'ArrowRight') inst.next();
+      if(e.key === 'ArrowLeft') inst.prev();
+    });
+
+    // Open tutorial modal -> build content by platform
+    const platformModal = document.getElementById('platformModal');
+    platformModal.addEventListener('show.bs.modal', (ev)=>{
+      const trigger = ev.relatedTarget;
+      const key = trigger?.getAttribute('data-platform') || getParam('platform') || 'whatsapp';
+      const mode = getParam('mode') || localStorage.getItem(LAST_MODE_KEY) || 'app';
+
+      const data = TUTORIALS[key] || TUTORIALS.whatsapp;
+      qs('#modalContent').dataset.platform = key;
+      qs('#modalTitle').innerHTML = `${data.icon} ${data.label} — Tutorial`;
+
+      buildModeTabs(key, mode);
+      setParam({platform:key, mode});
+    });
+
+    // Clicking platform cards sets URL params for deep-link
+    qsa('.platform[data-platform]').forEach(card=>{
+      card.addEventListener('click', ()=>{
+        const key = card.getAttribute('data-platform');
+        setParam({platform:key});
+      });
+    });
+
+    // Enable tooltips (if any) + auto-open deep link
+    document.addEventListener('DOMContentLoaded', () => {
+      // Bootstrap tooltips
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      tooltipTriggerList.forEach(el => new bootstrap.Tooltip(el));
+
+      // Deep-link to a platform
+      const plat = getParam('platform');
+      if(plat && TUTORIALS[plat]){
+        const modal = new bootstrap.Modal('#platformModal');
+        modal.show();
+      }
+    });
+
+    // Navbar shrink on scroll
+document.addEventListener('scroll', () => {
+  document.querySelector('.custom-navbar')
+    .classList.toggle('scrolled', window.scrollY > 12);
+});
+
+  </script>
+</body>
+</html>

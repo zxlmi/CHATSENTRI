@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ChatSentri — Contact</title>
+
+  <!-- Bootstrap + AOS + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --bg:#0b0f19;
+      --panel:#0f172a;
+      --panel2:#0b1326;
+      --text:#eaf6ff;
+      --muted:#a8b3c7;
+      --cyan:#00ffd5;
+      --blue:#00a2ff;
+      --violet:#8a5cff;
+      --red:#ff4d4d;
+      --green:#22c55e;
+      --border:rgba(0,255,213,.35);
+      --shadow:0 10px 30px rgba(0,0,0,.55);
+    }
+
+    html,body{height:100%}
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      overflow-x:hidden;
+    }
+
+    /* Subtle neon grid bg */
+    .bg-grid{
+      position:fixed; inset:0; z-index:-1; pointer-events:none;
+      background:
+        radial-gradient(1200px 700px at 10% 5%, rgba(138,92,255,.14), transparent 60%),
+        radial-gradient(1200px 700px at 90% 95%, rgba(0,255,213,.12), transparent 60%),
+        linear-gradient(transparent 95%, rgba(255,255,255,.06) 95%),
+        linear-gradient(90deg, transparent 95%, rgba(255,255,255,.06) 95%);
+      background-size:100% 100%,100% 100%, 60px 60px, 60px 60px;
+      opacity:.55;
+    }
+
+    /* ===== NAVBAR (blur + shrink) ===== */
+    .custom-navbar{
+      position:fixed; inset:0 0 auto 0; z-index:50;
+      background:rgba(10,25,47,.75); backdrop-filter:blur(10px);
+      transition:all .25s ease; border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .custom-navbar.scrolled{ background:rgba(10,25,47,.9); box-shadow:var(--shadow); }
+    .brand-name{ font-family:'Orbitron',sans-serif; color:var(--cyan)!important; text-shadow:0 0 10px var(--cyan); letter-spacing:.6px}
+
+    .nav-underline .nav-link{ position:relative; color:#cfe6ff!important; margin:0 10px; }
+    .nav-underline .nav-link::after{
+      content:""; position:absolute; left:0; bottom:-6px; height:2px; width:0; background:linear-gradient(90deg,var(--cyan),var(--violet)); transition:width .25s;
+    }
+    .nav-underline .nav-link:hover::after{ width:100%; }
+    .neon-btn{ border:1px solid var(--cyan); color:var(--cyan); background:transparent; }
+    .neon-btn:hover{ background:var(--cyan); color:#00121a; box-shadow:0 0 10px var(--cyan), 0 0 20px var(--cyan); }
+
+    /* ===== HERO ===== */
+    .hero{
+      padding:96px 0 32px;
+      text-align:center;
+    }
+    .pretitle{ color:#9eb7d0; text-transform:uppercase; letter-spacing:.2em; font-size:.8rem; }
+    .hero-title{ font-family:'Orbitron',sans-serif; font-size:clamp(2rem,3.6vw,3rem); line-height:1.1; }
+    .hero-sub{ color:var(--muted); max-width:860px; margin:8px auto 0; }
+
+    /* ===== CONTACT METHODS ===== */
+    .method{
+      border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg,var(--panel),var(--panel2));
+      border-radius:18px; padding:18px; box-shadow:var(--shadow); height:100%;
+    }
+    .method .title{ font-weight:800; letter-spacing:.3px; }
+    .status-dot{ width:10px; height:10px; border-radius:50%; background:var(--green); display:inline-block; margin-right:8px; box-shadow:0 0 0 3px rgba(34,197,94,.15); }
+
+    .pill-btn{
+      border:1px solid var(--border); color:#cfe6ff; background:rgba(255,255,255,.04);
+      padding:.55rem .95rem; border-radius:999px; transition:all .2s;
+    }
+    .pill-btn:hover{ color:#00131b; background:linear-gradient(90deg,var(--cyan),var(--blue)); border-color:transparent; box-shadow:0 0 14px rgba(0,255,213,.28); }
+
+    /* ===== FORM ===== */
+    .form-wrap{
+      border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg,var(--panel),var(--panel2));
+      border-radius:18px; padding:22px; box-shadow:var(--shadow);
+    }
+    .form-label{ color:#cfe6ff; font-weight:600; }
+    .input-group-text{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color:#a8dfff; }
+    .form-control, .form-select, textarea{
+      color:#eaf6ff; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12);
+    }
+    .form-control:focus, textarea:focus{
+      color:#fff; background:rgba(0,0,0,.3); border-color:var(--cyan); box-shadow:0 0 0 .2rem rgba(0,255,213,.15);
+    }
+    .cta-gradient{
+      border:none; font-weight:800; letter-spacing:.3px; color:#001318;
+      background:linear-gradient(90deg,var(--cyan),var(--blue));
+      box-shadow:0 10px 30px rgba(0,255,213,.15); transition:transform .15s ease, filter .2s ease;
+    }
+    .cta-gradient:hover{ transform:translateY(-2px); filter:brightness(1.05); }
+    .btn-clear{ border:1px solid rgba(255,255,255,.18); color:#cfe6ff; }
+    .btn-clear:hover{ border-color:var(--border); color:#fff; }
+
+    /* Footer */
+    footer{ border-top:1px solid rgba(255,255,255,.08); color:#aab8cc; padding:28px 0; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar navbar-expand-lg navbar-dark py-3 custom-navbar">
+    <div class="container-fluid">
+      <a class="navbar-brand brand-name d-flex align-items-center" href="{{ url_for('main_bp.home') }}">
+        <img src="{{ url_for('static', filename='logo1.png') }}" alt="ChatSentri" width="40" class="me-2">
+        ChatSentri
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navBar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+    <div id="navBar" class="collapse navbar-collapse">
+      <div class="navbar-nav mx-auto nav-underline">
+        <a class="nav-link" href="{{ url_for('analysis_bp.services') }}">Services</a>
+        <a class="nav-link" href="{{ url_for('analysis_bp.insights') }}">Insights</a>
+        <a class="nav-link" href="{{ url_for('main_bp.tutorial') }}">Tutorial</a>
+        <a class="nav-link" href="{{ url_for('main_bp.contact') }}">Contact</a>
+        <a class="nav-link" href="{{ url_for('main_bp.faq') }}">FAQ</a>
+      </div>
+
+        {% if current_user.is_authenticated %}
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-secondary small">Signed in as</span>
+          <span class="badge rounded-pill text-dark" style="background:var(--cyan)">{{ current_user.username }}</span>
+          <form action="{{ url_for('auth_bp.logout') }}" method="POST" class="ms-2">
+            <button class="btn btn-sm neon-btn rounded-pill px-3">Logout</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+<!-- Spacer for fixed navbar -->
+<div style="height:78px"></div>
+
+
+  <!-- Spacer for fixed navbar -->
+  <div style="height:78px"></div>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero container" data-aos="fade-up">
+    <p class="pretitle">REACH US !!!</p>
+    <h1 class="hero-title mb-2">Need Help with an investihation or suspicious chats?</h1>
+    <p class="hero-sub">
+      Have a question, collaboration, or want to report a scam case? Get in touch with our expert team for assistance.
+    </p>
+  </section>
+
+  <!-- ===== CONTACT METHODS (Secure Tip Line REMOVED) ===== -->
+  <section class="container pb-2">
+    <div class="row g-3">
+      <div class="col-md-6" data-aos="fade-right">
+        <div class="method h-100">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="title">Chat Channels</div>
+            <small class="text-secondary"><span class="status-dot"></span>Business Hours: 9am–6pm MYT</small>
+          </div>
+          <p class="mt-2 mb-3 text-secondary">WhatsApp & Telegram Only</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="pill-btn" href="https://wa.me/" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2"></i>Open WhatsApp</a>
+            <a class="pill-btn" href="https://t.me/" target="_blank" rel="noopener"><i class="bi bi-telegram me-2"></i>Open Telegram</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6" data-aos="fade-left">
+        <div class="method h-100">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="title">Book a Call</div>
+            <small class="text-secondary"><span class="status-dot"></span>Analyst on duty</small>
+          </div>
+          <p class="mt-2 mb-3 text-secondary">15-min triage panggilan video/audio.</p>
+          <a class="pill-btn" href="#" id="bookSlot"><i class="bi bi-calendar2-week me-2"></i>Pick a timeslot</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT FORM (Simplified) ===== -->
+  <section class="container my-4" data-aos="fade-up">
+    <div class="form-wrap">
+      <h3 class="mb-1" style="font-family:'Orbitron',sans-serif;">Send us a message</h3>
+      <p class="text-secondary mb-3">Keep it short. We’ll reply as soon as possible.</p>
+
+      <form method="POST" action="{{ url_for('main_bp.contact') }}" id="contactForm" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="fullname">Full Name</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" class="form-control" id="fullname" name="name" placeholder="Nama penuh" required>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="email">Email</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control" id="email" name="email" placeholder="you@domain.com" required>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="company">Company / Agency <span class="text-secondary">(optional)</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-building"></i></span>
+              <input type="text" class="form-control" id="company" name="company" placeholder="Company / Agency">
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="phone">Phone</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+              <input type="text" class="form-control" id="phone" name="phone" placeholder="+60 ...">
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="message">Message</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-chat-dots"></i></span>
+              <textarea id="message" class="form-control" name="message" rows="6" placeholder="Cerita ringkas tentang isu / pertanyaan anda..." required></textarea>
+            </div>
+          </div>
+
+          <div class="col-12 d-flex gap-2 pt-2">
+            <button type="submit" class="btn cta-gradient px-4"><i class="bi bi-send me-2"></i>Send Message</button>
+            <button type="button" class="btn btn-clear px-3" id="clearBtn">Clear</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="container">
+      <div class="small">© 2025 ChatSentri — Digital Forensics</div>
+      <div class="small text-secondary">Built for research, education &amp; public safety.</div>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 800, once: true });
+
+    // Navbar shrink on scroll
+    document.addEventListener('scroll', () => {
+      document.querySelector('.custom-navbar')
+        .classList.toggle('scrolled', window.scrollY > 12);
+    });
+
+    // Simple helpers
+    document.getElementById('clearBtn')?.addEventListener('click', () => {
+      document.getElementById('contactForm').reset();
+    });
+
+    // Dummy handler for "Pick a timeslot" (swap to your Calendly/Cal.com)
+    document.getElementById('bookSlot')?.addEventListener('click', (e) => {
+      // e.preventDefault(); window.open('https://cal.com/your-handle/15min', '_blank');
+    });
+
+    // Basic client validation feedback (HTML5 will block submit if invalid)
+    document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      form.classList.add('was-validated');
+    }, false);
+  </script>
+</body>
+</html>

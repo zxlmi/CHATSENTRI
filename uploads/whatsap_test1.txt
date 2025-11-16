@@ -1,0 +1,23 @@
+[14:52, 23/08/2025] Odinnnn: Pihak bank mengesan aktiviti mencurigakan pada akaun anda.
+[14:54, 23/08/2025] zul: yeke ni, aktiviti apa ya?
+[14:55, 23/08/2025] Odinnnn: Ada transaksi luar negara sebanyak RM3,500 yang belum disahkan.
+[14:56, 23/08/2025] zul: saya tak pernah buat transaksi luar negara pun.
+[14:57, 23/08/2025] Odinnnn: Untuk elak akaun anda dibekukan, sila sahkan segera di pautan rasmi ni: www.bank-verify.com/login
+
+[14:58, 23/08/2025] zul: pautan ni nampak pelik la, ni betul2 dari bank ke?
+[14:59, 23/08/2025] Odinnnn: Ya betul, ini laman sementara sebab sistem utama sedang dikemas kini.
+[15:00, 23/08/2025] zul: kalau betul dari bank, kenapa tak guna domain rasmi bank?
+[15:01, 23/08/2025] Odinnnn: Domain rasmi tengah dalam penyelenggaraan, ni pautan sementara untuk pengesahan pelanggan.
+[15:02, 23/08/2025] zul: hmm tapi tak pernah pun bank buat mcm ni sebelum ni.
+[15:03, 23/08/2025] Odinnnn: Ini kes kecemasan, kalau lambat akaun anda boleh disekat.
+[15:04, 23/08/2025] zul: saya boleh call bank sendiri kan untuk sahkan benda ni?
+[15:05, 23/08/2025] Odinnnn: Tak perlu, saya dari jabatan keselamatan bank. Boleh bagi nombor IC dan nombor kad debit untuk semakan segera.
+[15:06, 23/08/2025] zul: eh tak boleh la, bank tak pernah minta maklumat tu dekat chat.
+[15:07, 23/08/2025] Odinnnn: Jangan risau, saya cuma nak sahkan identiti, bukan ambil duit pun.
+[15:08, 23/08/2025] zul: tak logik la, bank ada prosedur sendiri.
+[15:09, 23/08/2025] Odinnnn: Kalau begitu, bagi nombor OTP yang anda terima sekarang. Itu untuk sahkan transaksi palsu tu.
+[15:10, 23/08/2025] zul: OTP pun tak boleh bagi, tu maklumat keselamatan aku.
+[15:11, 23/08/2025] Odinnnn: Kalau tak beri, akaun kau akan dibekukan dalam masa sejam.
+[15:12, 23/08/2025] zul: takpe la, aku call bank terus. Jangan mesej aku lagi.
+[15:13, 23/08/2025] Odinnnn: Ni untuk bantu kau je sebenarnya.
+[15:14, 23/08/2025] zul: tak perlu, aku dah tahu ni cubaan scam. Aku report nombor ni.

@@ -1,0 +1,276 @@
+from flask import Flask, render_template, redirect, url_for, flash, request, send_from_directory
+from flask_wtf import FlaskForm
+from wtforms import StringField, PasswordField
+from wtforms.validators import DataRequired, Email, EqualTo
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
+from werkzeug.utils import secure_filename
+from datetime import datetime
+from fpdf import FPDF
+from flask import make_response
+import os
+
+# Inisialisasi aplikasi Flask
+app = Flask(__name__)
+
+# Konfigurasi aplikasi Flask
+app.config['SECRET_KEY'] = 'secretkey'  # Gantikan dengan kunci rahsia sebenar untuk keselamatan sesi pengguna
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///users.db'  # Menetapkan URI untuk SQLite database
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False  # Matikan tracking perubahan objek (mengurangkan penggunaan memori)
+app.config['UPLOAD_FOLDER'] = 'uploads/'  # Menentukan folder untuk menyimpan fail yang dimuat naik
+ALLOWED_EXTENSIONS = {'txt'}
+
+# Inisialisasi SQLAlchemy untuk pangkalan data
+db = SQLAlchemy(app)
+
+# Inisialisasi LoginManager untuk pengurusan sesi pengguna
+login_manager = LoginManager(app)
+login_manager.login_view = 'login'  # Halaman login akan dipanggil jika pengguna belum login
+
+# Model untuk User dalam database (pengguna dengan username, email, dan password)
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)  # ID pengguna, kunci utama
+    username = db.Column(db.String(150), unique=True, nullable=False)  # Nama pengguna yang unik
+    email = db.Column(db.String(120), unique=True, nullable=False)  # Email yang unik
+    password = db.Column(db.String(200), nullable=False)  # Kata laluan pengguna yang dienkripsi
+
+    def __repr__(self):
+        return f'<User {self.username}>'  # Menampilkan objek pengguna dalam bentuk <User username>
+
+# Form untuk Login
+class LoginForm(FlaskForm):
+    username_or_email = StringField('Username or Email', validators=[DataRequired()])  # Username atau Email
+    password = PasswordField('Password', validators=[DataRequired()])  # Kata laluan
+
+# Form untuk Register
+class RegisterForm(FlaskForm):
+    username = StringField('Username', validators=[DataRequired()])  # Username yang diperlukan
+    email = StringField('Email', validators=[DataRequired(), Email()])  # Email yang diperlukan dengan validasi
+    password = PasswordField('Password', validators=[DataRequired()])  # Kata laluan
+    confirm_password = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password', message="Passwords must match.")])  # Validasi kata laluan yang sepadan
+
+# Route untuk Login
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    form = LoginForm()  # Membuat objek form Login
+    if form.validate_on_submit():  # Memeriksa jika form telah dihantar dan valid
+        # Cari pengguna dalam database berdasarkan email atau username
+        user = User.query.filter_by(email=form.username_or_email.data).first() or User.query.filter_by(username=form.username_or_email.data).first()
+        if user and user.password == form.password.data:  # Memeriksa jika kata laluan betul
+            login_user(user)
+            flash('Login Successfull!')  # Beri mesej kejayaan login
+            return redirect(url_for('home'))  # Redirect ke halaman utama setelah berjaya login
+        else:
+            flash('Login gagal. Sila cuba lagi.', 'danger')  # Beri mesej jika login gagal
+    return render_template('login.html', form=form)  # Kembalikan halaman login dengan form
+
+# Route untuk Register
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    form = RegisterForm()  # Membuat objek form Register
+    if form.validate_on_submit():  # Memeriksa jika form telah dihantar dan valid
+        hashed_password = form.password.data  # Dapatkan kata laluan dan proseskan jika perlu (enkripsi)
+        new_user = User(username=form.username.data, email=form.email.data, password=hashed_password)  # Buat pengguna baru
+        db.session.add(new_user)  # Tambahkan pengguna baru ke dalam sesi database
+        db.session.commit()  # Simpan perubahan ke dalam database
+        flash('Register Successfully!')  # Beri mesej jika pendaftaran berjaya
+        return redirect(url_for('login'))  # Redirect ke halaman login setelah berjaya mendaftar
+    return render_template('register.html', form=form)  # Kembalikan halaman pendaftaran dengan form
+
+# Model untuk Load User
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+# Membuat folder untuk fail upload jika belum ada
+if not os.path.exists(app.config['UPLOAD_FOLDER']):
+    os.makedirs(app.config['UPLOAD_FOLDER'])
+
+# Route utama untuk Home (hanya boleh diakses setelah login)
+@app.route('/')
+@login_required  # Menandakan bahawa hanya pengguna yang telah login dapat mengakses route ini
+def home():
+    return render_template('home.html')  # Halaman utama setelah login
+
+# Route untuk Upload Fail
+history = []  # Simulasi sejarah (gunakan pangkalan data untuk aplikasi sebenar)
+total_files = 0
+phishing_percentage = 0.0
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@app.route('/services', methods=['GET', 'POST'])
+@login_required
+def services():
+    global total_files, history
+
+    history = []
+    total_files = 0
+    phishing_percentage = 0.0
+
+    if request.method == 'POST':
+        if 'file' not in request.files:
+            flash('No file part', 'danger')
+            return redirect(request.url)
+
+        file = request.files['file']
+        if file and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+            file.save(file_path)
+
+            messages = process_file(file_path)
+
+            for msg in messages:
+                analysis_status = "Phishing Detected" if msg['is_phishing'] else "No Phishing Detected"
+                history.append({'date': datetime.now().strftime('%Y-%m-%d %H:%M:%S'), 'status': analysis_status, 'sender': msg['sender'], 'message': msg['message'], 'id': len(history) + 1})
+
+            total_files += 1
+            phishing_count = sum(1 for record in history if record['status'] == "Phishing Detected")
+            safe_count = sum(1 for record in history if record['status'] == "No Phishing Detected")
+            phishing_percentage = (phishing_count / (phishing_count + safe_count) * 100) if (phishing_count + safe_count) > 0 else 0
+
+            return render_template('services.html', history=history, total_files=total_files, phishing_percentage=round(phishing_percentage, 2), phishing_count=phishing_count, safe_count=safe_count)
+
+    return render_template('services.html', history=history, total_files=total_files, phishing_percentage=round(phishing_percentage, 2), phishing_count=0, safe_count=0)
+
+
+
+@app.route('/export-pdf')
+def export_pdf():
+    phishing_count = sum(1 for record in history if record['status'] == "Phishing Detected")
+    safe_count = sum(1 for record in history if record['status'] == "No Phishing Detected")
+    total_msgs = phishing_count + safe_count
+
+    # Buat PDF
+    pdf = FPDF()
+    pdf.add_page()
+
+    # Menggunakan font sistem Helvetica untuk mengelakkan masalah font
+    pdf.set_font('Helvetica', '', 12)  # Menggunakan font Helvetica yang sedia ada
+
+    # === HEADER RASMI ===
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.cell(0, 10, "FORENSIC WHATSAPP ANALYSIS REPORT", ln=True, align="C")
+    pdf.set_font("Helvetica", "", 12)
+    pdf.cell(0, 10, "Laporan Rasmi - Boleh Digunakan Sebagai Bahan Bukti Aduan Kepada Pihak Berkuasa", ln=True, align="C")
+    pdf.ln(10)
+
+    # === STATISTIK ===
+    pdf.set_font("Helvetica", "B", 14)
+    pdf.cell(0, 10, "Ringkasan Statistik", ln=True)
+    pdf.set_font("Helvetica", "", 12)
+    pdf.cell(0, 8, f"Jumlah Mesej Dianalisis: {total_msgs}", ln=True)
+    pdf.set_text_color(220, 53, 69)
+    pdf.cell(0, 8, f"Phishing: {phishing_count}", ln=True)
+    pdf.set_text_color(40, 167, 69)
+    pdf.cell(0, 8, f"Selamat: {safe_count}", ln=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.ln(5)
+
+    # === MESEJ DETAILS ===
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.cell(0, 10, "Butiran Mesej:", ln=True)
+
+    pdf.set_font("Helvetica", "", 11)
+    keywords = ["bank", "akaun", "pinjaman", "loan", "pelaburan", "duit", "transfer", "menang", "tahniah", "hadiah", "scam", "klik link"]
+
+    for idx, rec in enumerate(history, start=1):
+        pdf.set_text_color(100, 100, 100)
+        pdf.multi_cell(0, 8, f"{idx}. {rec['date']} - {rec['sender']}")
+        if rec['status'] == "Phishing Detected":
+            pdf.set_text_color(220, 53, 69)
+        else:
+            pdf.set_text_color(40, 167, 69)
+        pdf.cell(0, 8, f"[{rec['status']}]", ln=True)
+        pdf.set_text_color(0, 0, 0)
+
+        # Highlight keywords
+        message_words = rec['message'].split()
+        highlighted = ""
+        for word in message_words:
+            if word.lower() in keywords:
+                highlighted += f"[{word.upper()}] "
+            else:
+                highlighted += word + " "
+        pdf.multi_cell(0, 8, highlighted.strip())
+        pdf.ln(5)
+
+    # Footer rasmi
+    pdf.set_y(-20)
+    pdf.set_font("Helvetica", "I", 10)
+    pdf.cell(0, 10, f"Dihasilkan oleh Forensic Tool | Tarikh: {datetime.now().strftime('%d/%m/%Y %H:%M')}", 0, 0, "C")
+
+    # Return PDF response
+    response = make_response(pdf.output(dest='S').encode('latin-1'))
+    response.headers['Content-Type'] = 'application/pdf'
+    response.headers['Content-Disposition'] = 'attachment; filename=Forensic_Report.pdf'
+    return response
+
+# Fungsi untuk mengesan phishing dalam mesej
+def scan_for_phishing(text):
+    print(f"Scanning message: {text}")  # Add this line to see the text being scanned
+    phishing_keywords = [ 
+        "bank", "akaun", "pinjaman", "loan", "pelaburan", "duit", 
+        "transfer", "menang", "tahniah", "hadiah", "scam", "klik link"
+    ]
+    for keyword in phishing_keywords:
+        if keyword in text.lower():
+            print(f"Phishing detected with keyword: {keyword}")  # Debug: Tunjukkan kata kunci yang dikesan
+            return True
+    return False
+
+def process_file(file_path):
+    with open(file_path, 'r') as file:
+        messages = []
+        for line in file:
+            # Format mesej terus di sini
+            line = line.strip()
+
+            # Periksa jika format bermula dengan tanda "[" dan berakhir dengan "]"
+            if line.startswith("[") and "]" in line:
+                time_date, sender_and_message = line.split("] ", 1)
+                time_str, date_str = time_date[1:].split(", ")  # Mengambil [hh:mm, dd/mm/yyyy] 
+                sender, message = sender_and_message.split(": ", 1)
+
+                # Parse masa dan tarikh
+                time_obj = datetime.strptime(time_str, "%H:%M")
+                date_obj = datetime.strptime(date_str, "%d/%m/%Y")
+
+                formatted_time = time_obj.strftime("%H:%M")
+                formatted_date = date_obj.strftime("%d/%m/%Y")
+
+                formatted_message = f"[{formatted_time}, {formatted_date}] {sender}: {message}"
+            else:
+                formatted_message = None  # Jika format salah
+
+            # Scan for phishing
+            if formatted_message:
+                is_phishing = scan_for_phishing(formatted_message)
+                # Menambah pengirim dalam rekod
+                messages.append({
+                    'message': formatted_message,
+                    'is_phishing': is_phishing,
+                    'sender': sender  # Menyimpan pengirim mesej
+                })
+        return messages
+
+
+# Route untuk Logout
+@app.route('/logout', methods=['POST'])
+@login_required  # Pastikan hanya pengguna yang login boleh log keluar
+def logout():
+    logout_user()  # Mengeluarkan pengguna dari sesi
+    return redirect(url_for('login'))  # Redirect ke halaman login selepas logout
+
+# Menguruskan sesi pengguna menggunakan Flask-Login
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))  # Memuatkan pengguna berdasarkan user_id dari sesi
+
+# Memastikan aplikasi berada dalam konteks dan membuat semua table yang diperlukan dalam database
+if __name__ == '__main__':
+    with app.app_context():
+        db.create_all()  # Membuat semua table yang diperlukan dalam database
+    app.run(debug=True)  # Menjalankan aplikasi Flask dalam debug mode
